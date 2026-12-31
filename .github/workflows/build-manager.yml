@@ -166,6 +166,20 @@ jobs:
     needs: [generate-key]
     if: always() && needs.generate-key.result == 'success'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: twitch
+            task: assembleTwitchRelease
+          - flavor: chunqiu
+            task: assembleChunqiuRelease
+          - flavor: netmirror
+            task: assembleNetmirrorRelease
+          - flavor: reddit
+            task: assembleRedditRelease
+          - flavor: kick
+            task: assembleKickRelease
     defaults:
       run:
         working-directory: ./manager
@@ -214,30 +228,23 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Build with Gradle
+      - name: Build ${{ matrix.flavor }} flavor
         env:
           TYCOON_LICENSE_API_URL: ${{ vars.TYCOON_LICENSE_API_URL || 'https://tycoon-su-license.createdbyjod.workers.dev' }}
           TYCOON_LICENSE_PUBKEY: ${{ vars.TYCOON_LICENSE_PUBKEY || 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEZOLK0wK+744AadTbGiADnO1nRaJpMCmkEvC4bd8wDJ3NZCrthuyBcbaVj9abtVuZ9rsyktVWFTnq1c4muAhghA==' }}
           TYCOON_CERT_SHA256: ${{ needs.generate-key.outputs.cert_sha256 }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            ./gradlew assembleTwitchRelease assembleChunqiuRelease assembleNetmirrorRelease assembleRedditRelease assembleKickRelease -PIS_PR_BUILD=true
+            ./gradlew ${{ matrix.task }} -PIS_PR_BUILD=true -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
           else
-            ./gradlew assembleTwitchRelease assembleChunqiuRelease assembleNetmirrorRelease assembleRedditRelease assembleKickRelease
+            ./gradlew ${{ matrix.task }} -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
           fi
 
-      - name: Upload build artifact
+      - name: Upload build artifact (${{ matrix.flavor }})
         uses: actions/upload-artifact@v7
         with:
-          name: manager-gradle
-          path: manager/app/build/outputs/apk/*/release/*.apk
-
-      - name: Upload mappings
-        uses: actions/upload-artifact@v7
-        if: ${{ ( github.event_name != 'pull_request') || github.ref_type == 'tag' }}
-        with:
-          name: "mappings"
-          path: "manager/app/build/outputs/mapping/*Release/"
+          name: manager-gradle-${{ matrix.flavor }}
+          path: manager/app/build/outputs/apk/${{ matrix.flavor }}/release/*.apk
 
   repack-manager:
     needs: [build-manager, build-ksud, generate-key]
@@ -259,11 +266,35 @@ jobs:
             echo "UPLOAD=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Download gradle manager artifact
+      - name: Download twitch manager artifact
         uses: actions/download-artifact@v8
         with:
-          name: manager-gradle
-          path: artifacts/manager-gradle
+          name: manager-gradle-twitch
+          path: artifacts/manager-gradle/twitch
+
+      - name: Download chunqiu manager artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: manager-gradle-chunqiu
+          path: artifacts/manager-gradle/chunqiu
+
+      - name: Download netmirror manager artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: manager-gradle-netmirror
+          path: artifacts/manager-gradle/netmirror
+
+      - name: Download reddit manager artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: manager-gradle-reddit
+          path: artifacts/manager-gradle/reddit
+
+      - name: Download kick manager artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: manager-gradle-kick
+          path: artifacts/manager-gradle/kick
 
       - name: Download arm64 ksud
         uses: actions/download-artifact@v8
