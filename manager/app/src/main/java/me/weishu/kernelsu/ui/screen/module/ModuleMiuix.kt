@@ -103,6 +103,7 @@ import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
+import me.weishu.kernelsu.ui.util.TycoOnScriptCard
 import me.weishu.kernelsu.ui.util.getFileName
 import me.weishu.kernelsu.ui.util.horizontalOnly
 import me.weishu.kernelsu.ui.util.overScrollTopAppBar
@@ -248,6 +249,7 @@ fun ModulePagerMiuix(
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
+            containerColor = Color.Transparent,
             modifier = searchStatus.searchPageModifier(),
             topBar = {
                 val overlap = rememberTopBarOverlap(listState, scrollBehavior, !uiState.magiskInstalled && modules.isNotEmpty())
@@ -429,15 +431,18 @@ fun ModulePagerMiuix(
                 contentPadding = contentPadding,
             ) {
                 if (modules.isEmpty()) {
-                    Box(
+                    Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .overScrollTopAppBar(scrollBehavior)
                             .nestedScroll(scrollBehavior.nestedScrollConnection)
                             .verticalScroll(state = rememberScrollState(), overscrollEffect = null)
-                            .padding(innerPadding.withContentPadding(bottom = bottomInnerPadding)),
-                        contentAlignment = Alignment.Center
+                            .padding(innerPadding.withContentPadding(bottom = bottomInnerPadding))
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(24.dp),
                     ) {
+                        TycoOnScriptCard()
                         // The refresh indicator doubles as the first-load hint;
                         // only announce emptiness once loading has finished.
                         if (uiState.hasLoaded) {
@@ -489,6 +494,7 @@ fun ModulePagerMiuix(
                     actions = actions,
                     onModuleAddShortcut = ::onModuleAddShortcut,
                     contentPadding = searchPadding.withContentPadding(extraTop = 6.dp),
+                    showBuiltinScript = false,
                 )
             }
         }
@@ -525,7 +531,7 @@ private fun ModuleShortcutDialog(
     fun copyShortcutUrl() {
         val url = shortcutState.buildShortcutUrl() ?: return
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("KernelSU deep link", url))
+        clipboard.setPrimaryClip(ClipData.newPlainText("TycoOn SU deep link", url))
         Toast.makeText(context, resources.getString(R.string.module_shortcut_scheme_copied), Toast.LENGTH_SHORT).show()
     }
 
@@ -558,12 +564,12 @@ private fun ModuleShortcutDialog(
                         Box(
                             modifier = Modifier
                                 .size(100.dp)
-                                .background(Color.White)
+                                .background(Color.Black)
                         )
                         Image(
-                            painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                            painter = painterResource(id = R.drawable.ic_kick_logo),
                             contentDescription = null,
-                            contentScale = FixedScale(1.5f)
+                            modifier = Modifier.size(100.dp)
                         )
                     }
                 }
@@ -650,6 +656,7 @@ private fun ModuleList(
     onModuleAddShortcut: (Module, ShortcutType) -> Unit,
     contentPadding: PaddingValues,
     listState: LazyListState = rememberLazyListState(),
+    showBuiltinScript: Boolean = true,
 ) {
     val loadingDialog = rememberLoadingDialog()
     val scope = rememberCoroutineScope()
@@ -659,6 +666,13 @@ private fun ModuleList(
         contentPadding = contentPadding,
         overscrollEffect = null,
     ) {
+        if (showBuiltinScript) {
+            item(key = "builtin_tycoon_sh", contentType = "builtin_script") {
+                Box(modifier = Modifier.padding(bottom = 12.dp)) {
+                    TycoOnScriptCard()
+                }
+            }
+        }
         items(
             items = modules,
             key = { it.id },

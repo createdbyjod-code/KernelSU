@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -59,6 +60,7 @@ fun SettingPagerMiuix(
     val showSendLogDialog = rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             GlassTopAppBar(
                 expandable = !shouldShowSplitPane(),
@@ -88,6 +90,9 @@ fun SettingPagerMiuix(
                 overscrollEffect = null,
             ) {
                 item {
+                    TycoOnStealthCard(
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)

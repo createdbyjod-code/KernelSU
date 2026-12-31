@@ -111,6 +111,7 @@ fun SuperUserPagerMiuix(
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             modifier = searchStatus.searchPageModifier(),
             topBar = {
                 val overlap = rememberTopBarOverlap(lazyListState, scrollBehavior)

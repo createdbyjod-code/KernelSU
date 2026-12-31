@@ -3,10 +3,8 @@
     <string name="home">Início</string>
     <string name="home_not_installed">Não instalado</string>
     <string name="home_click_to_install">Clique para instalar</string>
-    <string name="home_working">Em execução</string>
     <string name="home_working_version">Versão: %s</string>
     <string name="home_unsupported">Sem suporte</string>
-    <string name="home_unsupported_reason">KernelSU suporta apenas kernels GKI agora</string>
     <string name="home_kernel">Versão do kernel</string>
     <string name="home_manager_version">Versão do gerenciador</string>
     <string name="home_fingerprint">Impressão digital</string>
@@ -41,12 +39,6 @@
     <string name="safe_mode">Modo de segurança</string>
     <string name="reboot_to_apply">Reinicie para entrar em vigor</string>
     <string name="module_magisk_conflict">Os módulos estão indisponíveis devido a um conflito com Magisk!</string>
-    <string name="home_learn_kernelsu">Saiba mais sobre o KernelSU</string>
-    <string name="home_learn_kernelsu_url">https://kernelsu.org/pt_BR/guide/what-is-kernelsu.html</string>
-    <string name="home_click_to_learn_kernelsu">Saiba como instalar o KernelSU e usar os módulos</string>
-    <string name="home_support_title">Apoie-nos</string>
-    <string name="home_support_content">KernelSU sempre foi e sempre será, gratuito e de código aberto. No entanto, você pode nos ajudar enviando uma pequena doação.</string>
-    <string name="about_source_code"><![CDATA[Veja o código-fonte no %1$s<br/>Junte-se ao nosso canal do %2$s]]></string>
     <string name="profile" translatable="false">Perfil do Aplicativo</string>
     <string name="profile_default">Padrão</string>
     <string name="profile_template">Modelo</string>
@@ -63,7 +55,6 @@
     <string name="failed_to_update_app_profile">Falha ao atualizar o Perfil do Aplicativo para %s</string>
     <string name="settings_umount_modules_default">Desmontar módulos por padrão</string>
     <string name="settings_umount_modules_default_summary">O valor padrão global para \"Desmontar módulos\" em Perfil do Aplicativo. Se ativado, ele removerá todas as modificações do módulo no sistema para apps que não possuem um perfil definido.</string>
-    <string name="profile_umount_modules_summary">Ativar esta opção permitirá que o KernelSU restaure quaisquer arquivos modificados pelos módulos para este app.</string>
     <string name="profile_selinux_domain">Domínio</string>
     <string name="profile_selinux_rules">Regras</string>
     <string name="module_update">Atualizar</string>
@@ -123,9 +114,6 @@
     <string name="settings_uninstall_temporary">Desinstalar temporariamente</string>
     <string name="settings_uninstall_permanent">Desinstalar permanentemente</string>
     <string name="settings_restore_stock_image">Restaurar imagem de fábrica</string>
-    <string name="settings_restore_stock_image_message">Restaure a imagem de fábrica (se existir um backup), geralmente usada antes do OTA. Se você precisar desinstalar o KernelSU, use \"Desinstalar permanentemente\".</string>
-    <string name="settings_uninstall_temporary_message">Desinstale temporariamente o KernelSU e restaure ao estado original após a próxima reinicialização.</string>
-    <string name="settings_uninstall_permanent_message">Desinstale o KernelSU (root e todos os módulos) completamente e permanentemente.</string>
     <string name="selected_lkm">LKM selecionado: %s</string>
     <string name="flash_failed">Flash falhou</string>
     <string name="flashing">Flashando</string>
@@ -141,8 +129,7 @@
     <string name="settings_sucompat">Redirecionar binário su</string>
     <string name="settings_sucompat_summary">Permite que aplicativos com permissão de Superusuário no Perfil do App obtenham um shell de superusuário executando /system/bin/su; efetivo apenas para novos processos.</string>
     <string name="settings_kernel_umount">Desmontar kernel</string>
-    <string name="settings_kernel_umount_summary">Comportamento de desmontagem no nível do kernel controlado pelo KernelSU</string>
-    <string name="profile_flags_desc_no_new_privs">Impede uma escalada adicional de privilégios via KernelSU no contexto deste perfil root.</string>
+    <string name="settings_kernel_umount_summary">Comportamento de desmontagem no nível do kernel controlado pelo TycoOn SU</string>
     <string name="install_force_backup">Fazer backup como imagem original</string>
     <string name="install_force_backup_summary">Certifique-se de que a imagem de boot selecionada seja a imagem original</string>
     <string name="home_device_model">Modelo do dispositivo</string>
@@ -171,7 +158,6 @@
     <string name="module_repo_update_available">Atualizar</string>
     <string name="module_repo_installed">Instalado</string>
     <string name="module_repo_using_cache">Não foi possível atualizar o repositório; exibindo a última cópia baixada</string>
-    <string name="module_repo_unsupported_schema">O repositório de módulos usa um formato mais recente. Atualize o KernelSU Manager.</string>
     <string name="module_repo_load_failed">Falha ao carregar o repositório de módulos</string>
     <string name="module_repo_empty">Nenhum módulo disponível</string>
     <string name="module_repo_not_in_index">Este módulo não está no índice do repositório no momento e não pode ser instalado por aqui.</string>
@@ -198,10 +184,6 @@
     <string name="module_preinit_error">preinit ignorado: diretório de preinit inválido</string>
     <string name="module_preinit_bootloop">preinit desativado após falhas repetidas de inicialização</string>
     <string name="module_preinit_unsupported">preinit ignorado: não suportado pelo kernel atual</string>
-    <string name="jailbreak_mode">Modo Jailbreak</string>
-    <string name="home_jailbreak">Jailbreak</string>
-    <string name="jailbreak_timeout">O Jailbreak pode ter falhado, verifique os registros</string>
-    <string name="jailbreak_reboot_warning">Você está no modo Jailbreak. Reiniciar fará você perder o acesso root, e será necessário refazer o jailbreak após o dispositivo iniciar. Reiniciar mesmo assim?</string>
     <string name="safe_mode_module_disabled">A instalação de módulos está desativada no modo de segurança</string>
     <string name="home_gki_warning">A partir da v3.0.0, o modo de operação GKI será usado apenas em ambientes de teste. Não recomendamos o uso diário, e os arquivos de imagem não serão mais fornecidos.</string>
     <string name="profile_flags">Flags</string>
@@ -220,7 +202,6 @@
     <string name="home_pr_kernel_warning">O kernel foi compilado com suporte a assinatura de PR. Este não é um kernel de produção!</string>
     <string name="close">Fechar</string>
     <string name="external_link_open_failed">Não foi possível abrir o link</string>
-    <string name="jailbreak_flash_warning">Você está no **modo Jailbreak**. Fazer flash de uma partição em um dispositivo com **bootloader bloqueado** quebrará o AVB (Android Verified Boot) e pode fazer o dispositivo **não inicializar**.\n\nCertifique-se de que seu bootloader está desbloqueado antes de continuar!</string>
     <string name="jailbreak_flash_warning_countdown">Continuar (%1$d)</string>
     <string name="install_select_partition">Selecionar partição</string>
     <string name="install_upload_lkm_file">Usar arquivo LKM local</string>
@@ -230,7 +211,6 @@
     <string name="settings_selinux_hide_reboot_required">Reinicie para entrar em vigor</string>
     <string name="settings_selinux_hide_failed">Erro: %d</string>
     <string name="settings_sulog">Registro de SU</string>
-    <string name="settings_sulog_summary">Registra eventos relacionados ao Root nos arquivos sulog do KernelSU</string>
     <string name="feature_status_unsupported_summary">O kernel não suporta este recurso</string>
     <string name="feature_status_managed_summary">Este recurso é gerenciado por um módulo</string>
     <string name="feature_status_forced_summary">Este recurso é forçado pela configuração de inicialização</string>
@@ -306,8 +286,6 @@
     <string name="settings_enable_blur_summary">Ativa o efeito de desfoque nas barras superior e inferior.</string>
     <string name="settings_floating_bottom_bar">Barra inferior flutuante</string>
     <string name="show_only_primary_user_apps">Mostrar apenas apps do usuário principal</string>
-    <string name="settings_auto_jailbreak">Jailbreak automático</string>
-    <string name="settings_auto_jailbreak_summary">Usa o Magica automaticamente para escalar privilégios quando o SELinux Permissivo é detectado na inicialização. Requer conceder permissão de inicialização automática a este app.</string>
     <string name="settings_soft_reboot">Reinicialização suave em vez de reiniciar</string>
     <string name="settings_soft_reboot_summary">Usa a reinicialização suave em vez de uma reinicialização completa ao instalar, atualizar ou alternar módulos.</string>
     <string name="allow_shell">Sempre conceder Root ao Shell</string>
@@ -327,7 +305,6 @@
     <string name="download_install">Instalar</string>
     <string name="settings_adb_root_summary">Executa o daemon adbd com privilégios de Root</string>
     <string name="settings_shell_su_adb_only">Restringir o root do shell ao ADB</string>
-    <string name="settings_shell_su_adb_only_summary">Verificação extra quando o Shell recebe root: apenas processos gerados pelo adbd ou por um processo root do KernelSU (por exemplo, um módulo ADB) podem usá-lo, impedindo que apps que obtêm privilégios de shell escalem para root</string>
     <string name="menu_sort">Ordenar</string>
     <string name="sort_by_name">Nome do aplicativo</string>
     <string name="sort_by_package_name">Nome do pacote</string>

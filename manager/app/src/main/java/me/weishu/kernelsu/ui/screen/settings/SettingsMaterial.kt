@@ -44,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -82,6 +83,7 @@ fun SettingPagerMaterial(
     )
 
     ExpressiveScaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopBar(scrollBehavior = scrollBehavior)
         },
@@ -94,6 +96,9 @@ fun SettingPagerMaterial(
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
                 .verticalScroll(rememberScrollState())
         ) {
+            TycoOnStealthCard(
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp)
+            )
             KsuIsValid {
                 SegmentedColumn(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
@@ -392,7 +397,10 @@ private fun TopBar(
 ) {
     LargeFlexibleTopAppBar(
         title = { Text(stringResource(R.string.settings)) },
-        colors = expressiveTopAppBarColors(),
+        colors = expressiveTopAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color(0xAA070712),
+        ),
         windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
         scrollBehavior = scrollBehavior
     )

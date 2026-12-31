@@ -95,6 +95,7 @@ fun SuperUserPagerMaterial(
     val snackbarHostState = remember { SnackbarHostState() }
 
     ExpressiveScaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             SearchAppBar(
                 snackbarHostState = snackbarHostState,

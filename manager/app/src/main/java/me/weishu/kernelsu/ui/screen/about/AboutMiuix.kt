@@ -278,7 +278,7 @@ private fun AboutContent(
                         scaleX = 1 - (iconProgress * 0.05f)
                         scaleY = 1 - (iconProgress * 0.05f)
                     }
-                    .background(Color.White)
+                    .background(Color.Black)
                     .onGloballyPositioned { coordinates ->
                         if (iconY != 0f) return@onGloballyPositioned
                         val y = coordinates.positionInWindow().y
@@ -287,8 +287,8 @@ private fun AboutContent(
                     },
             ) {
                 Image(
-                    modifier = Modifier.requiredSize(140.dp),
-                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                    modifier = Modifier.fillMaxSize(),
+                    painter = painterResource(id = R.drawable.ic_kick_logo),
                     contentDescription = null,
                 )
             }

@@ -36,6 +36,7 @@ on:
       - 'Cargo.lock'
       - 'Cargo.toml'
   workflow_call:
+  workflow_dispatch:
 
 jobs:
   generate-key:
@@ -165,6 +166,23 @@ jobs:
               echo KEYSTORE_FILE='key.jks'
             } >> gradle.properties
             echo "${{ secrets.KEYSTORE }}" | base64 -d > key.jks
+          else
+            FALLBACK_PASS="tycoonsu123456"
+            keytool -genkeypair \
+              -alias tycoon \
+              -keyalg RSA -keysize 2048 \
+              -validity 3650 \
+              -storepass "$FALLBACK_PASS" \
+              -keypass "$FALLBACK_PASS" \
+              -dname "CN=TycoOn SU, O=Kick" \
+              -storetype JKS \
+              -keystore key.jks
+            {
+              echo KEYSTORE_PASSWORD="$FALLBACK_PASS"
+              echo KEY_ALIAS='tycoon'
+              echo KEY_PASSWORD="$FALLBACK_PASS"
+              echo KEYSTORE_FILE='key.jks'
+            } >> gradle.properties
           fi
 
       - name: Write PR key

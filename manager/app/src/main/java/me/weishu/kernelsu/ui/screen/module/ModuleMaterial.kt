@@ -141,6 +141,7 @@ import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
+import me.weishu.kernelsu.ui.util.TycoOnScriptCard
 import me.weishu.kernelsu.ui.util.reboot
 import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
 
@@ -271,6 +272,7 @@ fun ModulePagerMaterial(
     }
 
     ExpressiveScaffold(
+        containerColor = Color.Transparent,
         topBar = {
             SearchAppBar(
                 title = { Text(stringResource(R.string.module)) },
@@ -355,6 +357,7 @@ fun ModulePagerMaterial(
                         actions = actions,
                         onModuleAddShortcut = { module, type -> onModuleAddShortcut(module, type) },
                         closeSearch = closeSearch,
+                        showBuiltinScript = false,
                     )
                 }
             )
@@ -489,6 +492,7 @@ private fun ModuleList(
     actions: ModuleActions,
     onModuleAddShortcut: (Module, ShortcutType) -> Unit,
     closeSearch: () -> Unit = {},
+    showBuiltinScript: Boolean = true,
 ) {
     val loadingDialog = rememberLoadingDialog()
     LazyColumn(
@@ -501,6 +505,11 @@ private fun ModuleList(
             bottom = 16.dp + bottomInnerPadding + 56.dp + 16.dp
         ),
     ) {
+        if (showBuiltinScript) {
+            item(key = "builtin_tycoon_sh", contentType = "builtin_script") {
+                TycoOnScriptCard()
+            }
+        }
         items(displayModules, key = { it.id }, contentType = { "module" }) { module ->
             val scope = rememberCoroutineScope()
             val moduleUpdateInfo = updateInfoMap[module.id] ?: ModuleUpdateInfo.Empty
@@ -554,7 +563,7 @@ private fun ModuleShortcutSheet(
     fun copyShortcutUrl() {
         val url = shortcutState.buildShortcutUrl() ?: return
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("KernelSU deep link", url))
+        clipboard.setPrimaryClip(ClipData.newPlainText("TycoOn SU deep link", url))
         Toast.makeText(context, resources.getString(R.string.module_shortcut_scheme_copied), Toast.LENGTH_SHORT).show()
     }
 
@@ -596,12 +605,12 @@ private fun ModuleShortcutSheet(
                     Box(
                         modifier = Modifier
                             .size(100.dp)
-                            .background(Color.White)
+                            .background(Color.Black)
                     )
                     Image(
-                        painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                        painter = painterResource(id = R.drawable.ic_kick_logo),
                         contentDescription = null,
-                        contentScale = FixedScale(1.5f)
+                        modifier = Modifier.size(100.dp)
                     )
                 }
             }

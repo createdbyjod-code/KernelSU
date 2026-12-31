@@ -76,12 +76,12 @@ fun AboutScreenMaterial(
                         modifier = Modifier
                             .size(80.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White)
+                            .background(Color.Black)
                     ) {
                         Image(
-                            painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                            painter = painterResource(id = R.drawable.ic_kick_logo),
                             contentDescription = null,
-                            contentScale = FixedScale(1f)
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
                     Text(

@@ -102,6 +102,7 @@ fun HomePagerMiuix(
     val enableBlur = LocalEnableBlur.current
     val backdrop = rememberBlurBackdrop(enableBlur)
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopBar(
                 scrollBehavior = scrollBehavior,
@@ -165,16 +166,16 @@ fun HomePagerMiuix(
                         if (state.showRootWarning) {
                             WarningCard(stringResource(id = R.string.grant_root_failed))
                         }
-                        StatusCard(
+                        TyStatusCard(
                             state = state,
                             actions = actions,
                         )
-                        InfoCard(
-                            systemInfo = state.systemInfo,
+                        TyDevLinksRow(
+                            onOpenUrl = actions.onOpenUrl,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        SupportLinks(
-                            onOpenUrl = actions.onOpenUrl,
+                        TySystemInfoPanel(
+                            systemInfo = state.systemInfo,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Spacer(
@@ -237,8 +238,9 @@ private fun TopBar(
         defaultWindowInsetsPadding = false,
         backdrop = backdrop,
         progressiveBlur = true,
-        title = stringResource(R.string.app_name),
+        title = stringResource(R.string.brand_name),
         actions = {
+            BgmMuteButton()
             RebootListPopupMiuix()
         },
         scrollBehavior = scrollBehavior
@@ -465,7 +467,7 @@ private fun SupportLinks(
                     tint = colorScheme.onBackground,
                 )
             },
-            onClick = { onOpenUrl("https://patreon.com/weishu") },
+            onClick = { onOpenUrl("https://t.me/Night37777") },
         )
         ArrowPreference(
             title = stringResource(R.string.home_learn_kernelsu),
