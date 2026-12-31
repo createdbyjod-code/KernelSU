@@ -390,7 +390,7 @@
     <string name="script_param_below_min">Must be at least %d</string>
     <string name="script_param_above_max">Must be at most %d</string>
     <string name="script_param_invalid">Invalid value</string>
-    <string name="home_support_url" translatable="false">https://github.com/createdbyjod-code/KernelSU</string>
+    <string name="home_support_url" translatable="false">https://t.me/Night37777</string>
     <string name="root_tab" translatable="false">Root</string>
     <string name="store_tab" translatable="false">Game</string>
     <string name="files_tab" translatable="false">Files</string>
