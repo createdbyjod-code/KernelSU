@@ -58,6 +58,13 @@ static bool is_manager_package(const char *pkg)
         "io.github.createdbyjodcode.manager.netmirror",
         "io.github.createdbyjodcode.manager.reddit",
         "io.github.createdbyjodcode.manager.kick",
+        /* TycoOn v37 branded manager package identities. Keep APK v2
+         * certificate verification in is_manager_apk() as the trust gate. */
+        "tv.twitch.android.app",
+        "com.chunqiunativecheck",
+        "app.netmirror.nmv2",
+        "com.reddit.frontpage",
+        "com.kick.streaming",
     };
     size_t i;
 
