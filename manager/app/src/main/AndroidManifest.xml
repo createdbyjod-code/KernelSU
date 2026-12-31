@@ -50,7 +50,7 @@
             android:name=".MainActivityKowsu"
             android:enabled="true"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_kowsu"
+            android:icon="${managerIcon}"
             android:label="@string/app_name"
             android:theme="@style/Theme.KernelSU.Starting.Kowsu"
             android:windowSoftInputMode="adjustResize">
