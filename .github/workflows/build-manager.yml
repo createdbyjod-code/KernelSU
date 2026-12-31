@@ -2,7 +2,7 @@ name: Build Manager
 
 on:
   push:
-    branches: [ "main", "dev", "ci", "master" ]
+    branches: [ "main", "dev", "ci", "master", "tycoon-manager-v37-kowsu-migration" ]
     paths:
       - '.github/workflows/build-manager.yml'
       - '.github/workflows/build-lkm.yml'

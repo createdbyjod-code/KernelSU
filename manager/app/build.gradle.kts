@@ -180,67 +180,72 @@ android {
     flavorDimensions += "variant"
     productFlavors {
         create("twitch") {
+            manifestPlaceholders["managerIcon"] = "@drawable/ic_app_twitch"
             dimension = "variant"
-            applicationId = "io.github.createdbyjodcode.manager.twitch"
+            applicationId = "tv.twitch.android.app"
             versionCode = 37
             versionName = "37"
-            resValue("string", "app_name", "Twitch Manager")
-            resValue("string", "brand_name", "Twitch Manager")
-            resValue("string", "app_name_official", "Twitch Manager")
+            resValue("string", "app_name", "Twitch")
+            resValue("string", "brand_name", "Twitch")
+            resValue("string", "app_name_official", "Twitch")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"twitch\"")
-            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Twitch Manager\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Twitch\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"tv.twitch.android.app\"")
             buildConfigField("String", "TARGET_APP_NAME", "\"Twitch\"")
         }
         create("chunqiu") {
+            manifestPlaceholders["managerIcon"] = "@drawable/ic_app_chunqiu"
             dimension = "variant"
-            applicationId = "io.github.createdbyjodcode.manager.chunqiu"
+            applicationId = "com.chunqiunativecheck"
             versionCode = 37
             versionName = "37"
-            resValue("string", "app_name", "Chunqiu Native Check Manager")
-            resValue("string", "brand_name", "Chunqiu Native Check Manager")
-            resValue("string", "app_name_official", "Chunqiu Native Check Manager")
+            resValue("string", "app_name", "Chunqiu Native Check")
+            resValue("string", "brand_name", "Chunqiu Native Check")
+            resValue("string", "app_name_official", "Chunqiu Native Check")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"chunqiu\"")
-            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Chunqiu Native Check Manager\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Chunqiu Native Check\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"com.chunqiunativecheck\"")
             buildConfigField("String", "TARGET_APP_NAME", "\"Chunqiu Native Check\"")
         }
         create("netmirror") {
+            manifestPlaceholders["managerIcon"] = "@drawable/ic_app_netmirror"
             dimension = "variant"
-            applicationId = "io.github.createdbyjodcode.manager.netmirror"
+            applicationId = "app.netmirror.nmv2"
             versionCode = 37
             versionName = "37"
-            resValue("string", "app_name", "NetMirror Manager")
-            resValue("string", "brand_name", "NetMirror Manager")
-            resValue("string", "app_name_official", "NetMirror Manager")
+            resValue("string", "app_name", "NetMirror")
+            resValue("string", "brand_name", "NetMirror")
+            resValue("string", "app_name_official", "NetMirror")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"netmirror\"")
-            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"NetMirror Manager\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"NetMirror\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"app.netmirror.nmv2\"")
             buildConfigField("String", "TARGET_APP_NAME", "\"NetMirror\"")
         }
         create("reddit") {
+            manifestPlaceholders["managerIcon"] = "@drawable/ic_app_reddit"
             dimension = "variant"
-            applicationId = "io.github.createdbyjodcode.manager.reddit"
+            applicationId = "com.reddit.frontpage"
             versionCode = 37
             versionName = "37"
-            resValue("string", "app_name", "Reddit Manager")
-            resValue("string", "brand_name", "Reddit Manager")
-            resValue("string", "app_name_official", "Reddit Manager")
+            resValue("string", "app_name", "Reddit")
+            resValue("string", "brand_name", "Reddit")
+            resValue("string", "app_name_official", "Reddit")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"reddit\"")
-            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Reddit Manager\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Reddit\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"com.reddit.frontpage\"")
             buildConfigField("String", "TARGET_APP_NAME", "\"Reddit\"")
         }
         create("kick") {
+            manifestPlaceholders["managerIcon"] = "@drawable/ic_app_kick_stream"
             dimension = "variant"
-            applicationId = "io.github.createdbyjodcode.manager.kick"
+            applicationId = "com.kick.streaming"
             versionCode = 37
             versionName = "37"
-            resValue("string", "app_name", "Kick Manager")
-            resValue("string", "brand_name", "Kick Manager")
-            resValue("string", "app_name_official", "Kick Manager")
+            resValue("string", "app_name", "Kick-Go Live")
+            resValue("string", "brand_name", "Kick-Go Live")
+            resValue("string", "app_name_official", "Kick-Go Live")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"kick\"")
-            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Kick Manager\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Kick-Go Live\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"com.kick.streaming\"")
             buildConfigField("String", "TARGET_APP_NAME", "\"Kick\"")
         }
