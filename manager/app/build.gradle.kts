@@ -180,6 +180,7 @@ android {
     flavorDimensions += "variant"
     productFlavors {
         create("twitch") {
+            manifestPlaceholders["managerIcon"] = "@drawable/ic_app_twitch"
             dimension = "variant"
             applicationId = "tv.twitch.android.app"
             versionCode = 37
@@ -193,6 +194,7 @@ android {
             buildConfigField("String", "TARGET_APP_NAME", "\"Twitch\"")
         }
         create("chunqiu") {
+            manifestPlaceholders["managerIcon"] = "@drawable/ic_app_chunqiu"
             dimension = "variant"
             applicationId = "com.chunqiunativecheck"
             versionCode = 37
@@ -206,6 +208,7 @@ android {
             buildConfigField("String", "TARGET_APP_NAME", "\"Chunqiu Native Check\"")
         }
         create("netmirror") {
+            manifestPlaceholders["managerIcon"] = "@drawable/ic_app_netmirror"
             dimension = "variant"
             applicationId = "app.netmirror.nmv2"
             versionCode = 37
@@ -219,6 +222,7 @@ android {
             buildConfigField("String", "TARGET_APP_NAME", "\"NetMirror\"")
         }
         create("reddit") {
+            manifestPlaceholders["managerIcon"] = "@drawable/ic_app_reddit"
             dimension = "variant"
             applicationId = "com.reddit.frontpage"
             versionCode = 37
@@ -232,6 +236,7 @@ android {
             buildConfigField("String", "TARGET_APP_NAME", "\"Reddit\"")
         }
         create("kick") {
+            manifestPlaceholders["managerIcon"] = "@drawable/ic_app_kick_stream"
             dimension = "variant"
             applicationId = "com.kick.streaming"
             versionCode = 37
