@@ -27,6 +27,15 @@ val defaultManagerPackageName = if (isPrBuild) "com.kick.mobile.pr" else "com.ki
 val defaultManagerName = if (isPrBuild) "Kick PR" else "Kick"
 val managerPackageName = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?: defaultManagerPackageName
 val managerName = project.findProperty("KSU_NAME")?.toString() ?: defaultManagerName
+val tycoonLicenseApiUrl = (project.findProperty("TYCOON_LICENSE_API_URL")?.toString()
+    ?: System.getenv("TYCOON_LICENSE_API_URL")
+    ?: "").trim().trimEnd('/')
+val tycoonLicensePubKey = (project.findProperty("TYCOON_LICENSE_PUBKEY")?.toString()
+    ?: System.getenv("TYCOON_LICENSE_PUBKEY")
+    ?: "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEZOLK0wK+744AadTbGiADnO1nRaJpMCmkEvC4bd8wDJ3NZCrthuyBcbaVj9abtVuZ9rsyktVWFTnq1c4muAhghA==").trim()
+val tycoonCertSha256 = (project.findProperty("TYCOON_CERT_SHA256")?.toString()
+    ?: System.getenv("TYCOON_CERT_SHA256")
+    ?: "").trim().lowercase()
 
 apksign {
     storeFileProperty = "KEYSTORE_FILE"
@@ -150,6 +159,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("boolean", "IS_PR_BUILD", isPrBuild.toString())
+        buildConfigField("String", "LICENSE_API_URL", "\"$tycoonLicenseApiUrl\"")
+        buildConfigField("String", "LICENSE_PUBLIC_KEY_B64", "\"$tycoonLicensePubKey\"")
+        buildConfigField("String", "EXPECTED_CERT_SHA256", "\"$tycoonCertSha256\"")
         resValue("string", "app_name", managerName)
 
         externalNativeBuild {

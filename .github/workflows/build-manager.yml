@@ -210,11 +210,22 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Build with Gradle
+        env:
+          TYCOON_LICENSE_API_URL: ${{ vars.TYCOON_LICENSE_API_URL || secrets.TYCOON_LICENSE_API_URL }}
+          TYCOON_LICENSE_PUBKEY: ${{ vars.TYCOON_LICENSE_PUBKEY || secrets.TYCOON_LICENSE_PUBKEY }}
         run: |
+          CERT_SHA=""
+          if [ -f key.jks ]; then
+            KP=$(grep '^KEYSTORE_PASSWORD=' gradle.properties | cut -d= -f2- | tr -d "'\"")
+            KA=$(grep '^KEY_ALIAS=' gradle.properties | cut -d= -f2- | tr -d "'\"")
+            keytool -exportcert -alias "$KA" -keystore key.jks -storepass "$KP" -file cert.der
+            CERT_SHA=$(sha256sum cert.der | awk '{print $1}')
+            rm -f cert.der
+          fi
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            ./gradlew clean assembleRelease -PIS_PR_BUILD=true
+            ./gradlew clean assembleRelease -PIS_PR_BUILD=true -PTYCOON_CERT_SHA256="$CERT_SHA"
           else
-            ./gradlew clean assembleRelease
+            ./gradlew clean assembleRelease -PTYCOON_CERT_SHA256="$CERT_SHA"
           fi
 
       - name: Upload build artifact

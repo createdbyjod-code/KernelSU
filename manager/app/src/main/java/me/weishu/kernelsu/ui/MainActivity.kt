@@ -62,6 +62,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -95,6 +96,7 @@ import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScree
 import me.weishu.kernelsu.ui.screen.flash.FlashScreen
 import me.weishu.kernelsu.ui.screen.home.HomePager
 import me.weishu.kernelsu.ui.screen.install.InstallScreen
+import me.weishu.kernelsu.ui.screen.keygate.KeyGateScreen
 import me.weishu.kernelsu.ui.screen.module.ModulePager
 import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoDetailScreen
 import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoScreen
@@ -110,6 +112,8 @@ import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.theme.LocalEnableFloatingBottomBar
 import me.weishu.kernelsu.ui.theme.LocalEnableNavigationBadge
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
+import me.weishu.kernelsu.ui.util.LicenseManager
+import me.weishu.kernelsu.ui.util.LicenseResult
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
 import me.weishu.kernelsu.ui.util.StealthManager
 import me.weishu.kernelsu.ui.util.getSuperuserCount
@@ -311,25 +315,63 @@ class MainActivity : ComponentActivity() {
                     }
 
                     VideoBackgroundContainer(isMuted = bgmMuted) {
-                        when (uiMode) {
-                            UiMode.Material -> androidx.compose.material3.Scaffold(
-                                containerColor = Color.Transparent
-                            ) {
-                                IntentDispatcher(intentChannel = intentChannel)
-                                navDisplay()
-                            }
+                        var licenseActivated by remember {
+                            mutableStateOf(
+                                LicenseManager.verifyApkIntegrity(context) &&
+                                    LicenseManager.hasSavedActivation(context)
+                            )
+                        }
+                        var licenseError by remember {
+                            mutableStateOf(
+                                if (!LicenseManager.verifyApkIntegrity(context)) {
+                                    "Modified APK signature detected."
+                                } else null
+                            )
+                        }
 
-                            UiMode.Miuix -> {
-                                val pageBackdrop = rememberBlurBackdrop(uiState.enableBlur)
-                                Scaffold(
+                        LaunchedEffect(licenseActivated) {
+                            if (licenseActivated) {
+                                while (true) {
+                                    val res = LicenseManager.heartbeat(context)
+                                    if (res is LicenseResult.Blocked) {
+                                        licenseError = res.message
+                                        licenseActivated = false
+                                        break
+                                    }
+                                    delay(25_000L)
+                                }
+                            }
+                        }
+
+                        if (!licenseActivated) {
+                            KeyGateScreen(
+                                initialError = licenseError,
+                                onActivated = {
+                                    licenseError = null
+                                    licenseActivated = true
+                                }
+                            )
+                        } else {
+                            when (uiMode) {
+                                UiMode.Material -> androidx.compose.material3.Scaffold(
                                     containerColor = Color.Transparent
                                 ) {
-                                    CompositionLocalProvider(LocalPageBackdrop provides pageBackdrop) {
-                                        GlassModalFocusHost(activeDestination = navigator.current()) {
-                                            IntentDispatcher(intentChannel = intentChannel)
-                                            GlassMenuHost {
-                                                Box(Modifier.then(if (pageBackdrop != null) Modifier.layerBackdrop(pageBackdrop) else Modifier)) {
-                                                    navDisplay()
+                                    IntentDispatcher(intentChannel = intentChannel)
+                                    navDisplay()
+                                }
+
+                                UiMode.Miuix -> {
+                                    val pageBackdrop = rememberBlurBackdrop(uiState.enableBlur)
+                                    Scaffold(
+                                        containerColor = Color.Transparent
+                                    ) {
+                                        CompositionLocalProvider(LocalPageBackdrop provides pageBackdrop) {
+                                            GlassModalFocusHost(activeDestination = navigator.current()) {
+                                                IntentDispatcher(intentChannel = intentChannel)
+                                                GlassMenuHost {
+                                                    Box(Modifier.then(if (pageBackdrop != null) Modifier.layerBackdrop(pageBackdrop) else Modifier)) {
+                                                        navDisplay()
+                                                    }
                                                 }
                                             }
                                         }
