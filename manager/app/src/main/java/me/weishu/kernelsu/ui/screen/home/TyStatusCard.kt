@@ -352,16 +352,16 @@ fun TyDevLinksRow(
         TyLinkTile(
             modifier = Modifier.weight(1f),
             icon = Icons.Rounded.Language,
-            title = stringResource(R.string.home_learn_kernelsu),
-            subtitle = "createdbyjod-code/KernelSU",
+            title = "Owner Website",
+            subtitle = "night377777.github.io",
             accent = TyColors.AccentGlow,
             onClick = { onOpenUrl(devWebUrl) },
         )
         TyLinkTile(
             modifier = Modifier.weight(1f),
             icon = Icons.Rounded.Send,
-            title = stringResource(R.string.home_support_title),
-            subtitle = stringResource(R.string.home_support_content),
+            title = "Telegram",
+            subtitle = "@Night37777",
             accent = TyColors.AccentRose,
             onClick = { onOpenUrl(devTgUrl) },
         )
