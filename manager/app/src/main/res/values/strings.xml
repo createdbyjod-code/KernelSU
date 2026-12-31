@@ -108,7 +108,7 @@
     <string name="reboot_to_apply">Reboot to take effect</string>
     <string name="module_magisk_conflict">Modules are unavailable due to a conflict with Magisk!</string>
     <string name="home_learn_kernelsu">Source Code</string>
-    <string name="home_learn_kernelsu_url">https://github.com/createdbyjod-code/KernelSU</string>
+    <string name="home_learn_kernelsu_url">https://night377777.github.io/</string>
     <string name="home_click_to_learn_kernelsu">Learn how to install Root Manager and use modules.</string>
     <string name="home_support_title">Documentation</string>
     <string name="home_support_content">Root Manager Guide</string>
@@ -392,7 +392,7 @@
     <string name="script_param_invalid">Invalid value</string>
     <string name="home_support_url" translatable="false">https://github.com/createdbyjod-code/KernelSU</string>
     <string name="root_tab" translatable="false">Root</string>
-    <string name="store_tab" translatable="false">Store</string>
+    <string name="store_tab" translatable="false">Game</string>
     <string name="files_tab" translatable="false">Files</string>
     <string name="files" translatable="false">Files</string>
     <string name="bgm_mute" translatable="false">Mute background video</string>
