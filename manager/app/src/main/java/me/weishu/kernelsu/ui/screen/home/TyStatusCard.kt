@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,10 +26,12 @@ import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -54,11 +56,11 @@ import androidx.compose.ui.unit.sp
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.LocalBgmAudioController
 
-// TycoOn SU Moonlit Obsidian palette
+// TycoOn SU Moonlit Obsidian Manager palette
 object TyColors {
-    val GlassSurface = Color(0xB80A0A14)
-    val GlassSurfaceStrong = Color(0xCC0D0D1A)
-    val GlassBorder = Color(0x42B8C4F0)
+    val GlassSurface = Color(0xA60B0B15)
+    val GlassSurfaceStrong = Color(0xC20E0E1C)
+    val GlassBorder = Color(0x3DB8C4F0)
     val GlassBorderActive = Color(0x888FA6FF)
     val AccentSilver = Color(0xFFD8DFFA)
     val AccentGlow = Color(0xFF9FB4FF)
@@ -78,7 +80,7 @@ fun BgmMuteButton(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier
             .padding(end = 4.dp)
-            .size(38.dp),
+            .size(36.dp),
         shape = CircleShape,
         color = Color(0x8810101E),
         border = BorderStroke(1.dp, TyColors.GlassBorder),
@@ -94,12 +96,16 @@ fun BgmMuteButton(modifier: Modifier = Modifier) {
                     if (controller.isMuted) R.string.bgm_unmute else R.string.bgm_mute
                 ),
                 tint = if (controller.isMuted) TyColors.TextSecondary else TyColors.AccentSilver,
-                modifier = Modifier.size(19.dp),
+                modifier = Modifier.size(18.dp),
             )
         }
     }
 }
 
+/**
+ * Sleek horizontal Root Manager hero status card:
+ * Framed FULL uncropped ty.png thumbnail on left + root status, pills, and mode action on right.
+ */
 @Composable
 fun TyStatusCard(
     state: HomeUiState,
@@ -135,111 +141,94 @@ fun TyStatusCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(22.dp))
             .clickable(enabled = !state.isLateLoadMode) {
                 actions.onInstallClick()
             },
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(22.dp),
         color = TyColors.GlassSurfaceStrong,
         border = BorderStroke(
             width = 1.dp,
             brush = Brush.linearGradient(
                 colors = listOf(
-                    if (ksuActive) TyColors.AccentGlow.copy(alpha = 0.72f) else TyColors.GlassBorder,
+                    if (ksuActive) TyColors.AccentGreen.copy(alpha = 0.55f) else TyColors.AccentGlow.copy(alpha = 0.48f),
                     TyColors.AccentRose.copy(alpha = 0.35f),
-                    TyColors.GlassBorder,
                 )
             )
         ),
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            // Full uncropped ty.png banner artwork (640x640 square)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.Black),
-                contentAlignment = Alignment.Center,
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ty_working_banner),
-                    contentDescription = statusTitle,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f),
-                    contentScale = ContentScale.Fit,
-                )
-                // Soft bottom feather joining artwork seamlessly into the glass footer
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .align(Alignment.BottomCenter)
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, Color(0xD80A0A14))
-                            )
-                        )
-                )
-            }
+                // Full uncropped ty.png artwork inside a sleek rounded manager frame
+                Surface(
+                    modifier = Modifier.size(104.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.Black,
+                    border = BorderStroke(1.dp, TyColors.AccentGlow.copy(alpha = 0.45f)),
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ty_working_banner),
+                        contentDescription = statusTitle,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit,
+                    )
+                }
 
-            // Glass footer strip with status text & badges
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color(0xD80A0A14))
-                    .padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(10.dp)
+                                .size(9.dp)
                                 .clip(CircleShape)
                                 .background(statusDotColor)
                         )
-                        Spacer(Modifier.width(10.dp))
                         Text(
                             text = statusTitle,
                             color = TyColors.TextPrimary,
-                            fontSize = 20.sp,
+                            fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    if (workingMode != null) {
-                        TyBadge(
-                            text = workingMode,
-                            bg = TyColors.AccentGlow.copy(alpha = 0.2f),
-                            fg = TyColors.AccentSilver,
-                            border = TyColors.AccentGlow.copy(alpha = 0.55f),
-                        )
-                    }
-                }
 
-                Text(
-                    text = statusSummary,
-                    color = TyColors.TextSecondary,
-                    fontSize = 13.sp,
-                )
+                    Text(
+                        text = statusSummary,
+                        color = TyColors.TextSecondary,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
 
-                // Badges / Action row
-                if ((ksuActive && (state.isSafeMode || state.isLateLoadMode || state.showCustomLkmBadge)) ||
-                    (notInstalled && state.isSELinuxPermissive)
-                ) {
+                    // Compact status pills row
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
+                        if (workingMode != null) {
+                            TyBadge(
+                                text = workingMode,
+                                bg = TyColors.AccentGlow.copy(alpha = 0.2f),
+                                fg = TyColors.AccentSilver,
+                                border = TyColors.AccentGlow.copy(alpha = 0.55f),
+                            )
+                        }
                         if (ksuActive && state.isLateLoadMode) {
                             TyBadge(
                                 text = stringResource(R.string.jailbreak_mode),
@@ -264,33 +253,65 @@ fun TyStatusCard(
                                 border = TyColors.AccentGreen.copy(alpha = 0.45f),
                             )
                         }
-                        if (notInstalled && state.isSELinuxPermissive) {
-                            Spacer(Modifier.weight(1f))
-                            Button(
-                                onClick = actions.onJailbreakClick,
-                                shape = RoundedCornerShape(14.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFFD93F87),
-                                    contentColor = Color.White,
-                                ),
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Bolt,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    text = stringResource(R.string.home_jailbreak),
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 13.sp,
-                                )
-                            }
+                        if (!ksuActive && !state.isSELinuxPermissive) {
+                            TyBadge(
+                                text = "INSTALL",
+                                bg = TyColors.AccentAmber.copy(alpha = 0.16f),
+                                fg = Color(0xFFFFDFB0),
+                                border = TyColors.AccentAmber.copy(alpha = 0.45f),
+                            )
                         }
                     }
                 }
             }
+
+            if (notInstalled && state.isSELinuxPermissive) {
+                Button(
+                    onClick = actions.onJailbreakClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFD93F87),
+                        contentColor = Color.White,
+                    ),
+                ) {
+                    Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.home_jailbreak),
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                    )
+                }
+            }
+
+            // Clean Manager quick-metrics footer strip
+            HorizontalDivider(color = TyColors.Divider, thickness = 0.7.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                QuickChip(
+                    icon = Icons.Rounded.VerifiedUser,
+                    label = if (ksuActive) "Root Active" else "Unrooted",
+                    color = if (ksuActive) TyColors.AccentGreen else TyColors.AccentAmber,
+                )
+                QuickChip(
+                    icon = Icons.Rounded.Memory,
+                    label = "UAPI ${state.kernelUAPIVersion ?: "-"}/${state.managerUAPIVersion}",
+                    color = TyColors.AccentSilver,
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun QuickChip(icon: ImageVector, label: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
+        Text(text = label, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -302,16 +323,16 @@ private fun TyBadge(
     border: Color,
 ) {
     Surface(
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(6.dp),
         color = bg,
         border = BorderStroke(1.dp, border),
     ) {
         Text(
             text = text,
             color = fg,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
         )
     }
 }
@@ -326,7 +347,7 @@ fun TyDevLinksRow(
 
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         TyLinkTile(
             modifier = Modifier.weight(1f),
@@ -358,58 +379,50 @@ private fun TyLinkTile(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         color = TyColors.GlassSurface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.42f)),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(accent.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(accent.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = title,
-                        tint = accent,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                    contentDescription = null,
-                    tint = TyColors.TextMuted,
-                    modifier = Modifier.size(15.dp),
+                Icon(imageVector = icon, contentDescription = title, tint = accent, modifier = Modifier.size(17.dp))
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = TyColors.TextPrimary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = subtitle,
+                    color = TyColors.TextSecondary,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(
-                text = title,
-                color = TyColors.TextPrimary,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                color = TyColors.TextSecondary,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                contentDescription = null,
+                tint = TyColors.TextMuted,
+                modifier = Modifier.size(13.dp),
             )
         }
     }
@@ -436,12 +449,11 @@ fun TySystemInfoPanel(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // 2-column quick security status grid
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             TyMiniStatCard(
                 modifier = Modifier.weight(1f),
@@ -459,36 +471,35 @@ fun TySystemInfoPanel(
             )
         }
 
-        // System details glass card
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(18.dp),
             color = TyColors.GlassSurface,
             border = BorderStroke(1.dp, TyColors.GlassBorder),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
             ) {
                 TyDetailRow(
                     icon = Icons.Rounded.Tag,
                     label = stringResource(R.string.home_manager_version),
                     value = systemInfo.managerVersion,
                 )
-                HorizontalDivider(color = TyColors.Divider, thickness = 0.7.dp)
+                HorizontalDivider(color = TyColors.Divider, thickness = 0.6.dp)
                 TyDetailRow(
                     icon = Icons.Rounded.DeveloperBoard,
                     label = stringResource(R.string.home_kernel),
                     value = systemInfo.kernelVersion,
                 )
-                HorizontalDivider(color = TyColors.Divider, thickness = 0.7.dp)
+                HorizontalDivider(color = TyColors.Divider, thickness = 0.6.dp)
                 TyDetailRow(
                     icon = Icons.Rounded.Smartphone,
                     label = stringResource(R.string.home_device_model),
                     value = systemInfo.deviceModel,
                 )
-                HorizontalDivider(color = TyColors.Divider, thickness = 0.7.dp)
+                HorizontalDivider(color = TyColors.Divider, thickness = 0.6.dp)
                 TyDetailRow(
                     icon = Icons.Rounded.Fingerprint,
                     label = stringResource(R.string.home_fingerprint),
@@ -509,40 +520,22 @@ private fun TyMiniStatCard(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         color = TyColors.GlassSurface,
         border = BorderStroke(1.dp, TyColors.GlassBorder),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+                .padding(horizontal = 13.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = TyColors.TextMuted,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = label,
-                    color = TyColors.TextSecondary,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Icon(imageVector = icon, contentDescription = label, tint = TyColors.TextMuted, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(5.dp))
+                Text(text = label, color = TyColors.TextSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(
-                text = value,
-                color = valueColor,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Text(text = value, color = valueColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -556,38 +549,23 @@ private fun TyDetailRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 11.dp),
-        verticalAlignment = Alignment.Top,
+            .padding(vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(32.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(28.dp)
+                .clip(RoundedCornerShape(8.dp))
                 .background(Color(0x229FB4FF)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = TyColors.AccentSilver,
-                modifier = Modifier.size(17.dp),
-            )
+            Icon(imageVector = icon, contentDescription = label, tint = TyColors.AccentSilver, modifier = Modifier.size(15.dp))
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                color = TyColors.TextSecondary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = value,
-                color = TyColors.TextPrimary,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-            )
+            Text(text = label, color = TyColors.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(1.dp))
+            Text(text = value, color = TyColors.TextPrimary, fontSize = 12.sp, lineHeight = 16.sp)
         }
     }
 }

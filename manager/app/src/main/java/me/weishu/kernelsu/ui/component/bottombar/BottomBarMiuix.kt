@@ -2,6 +2,8 @@ package me.weishu.kernelsu.ui.component.bottombar
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
@@ -98,7 +100,7 @@ fun BottomBarMiuix(
                     onClick = {
                         activateTab(index)
                     },
-                    modifier = Modifier.defaultMinSize(minWidth = 76.dp)
+                    modifier = Modifier.defaultMinSize(minWidth = 60.dp)
                 ) {
                     // Icon and label take LocalContentColor so the FloatingBottomBar backdrop copy
                     // can recolor them to the accent tone inside the indicator pill.
@@ -135,6 +137,7 @@ enum class BottomBarDestination(
     Home(R.string.home, MiuixIcons.Symbol.HomeScreen.toImageVector()),
     SuperUser(R.string.superuser, MiuixIcons.Symbol.PrivacySecurity.toImageVector()),
     Module(R.string.module, MiuixIcons.Symbol.OuterScreenApps.toImageVector(weight = SymbolWeights.Max)),
+    Files(R.string.files, Icons.Rounded.Folder),
     Setting(R.string.settings, MiuixIcons.Symbol.AppSettings.toImageVector())
 }
 

@@ -407,4 +407,5 @@ Make sure your bootloader is unlocked before proceeding!</string>
     <string name="builtin_script_running" translatable="false">Running tycoOn.sh…</string>
     <string name="builtin_script_waiting" translatable="false">Waiting for Enter (press button to restart zygote or Close to cancel).</string>
     <string name="builtin_script_finished" translatable="false">Finished (exit code %d)</string>
+    <string name="files" translatable="false">Files</string>
 </resources>
