@@ -727,7 +727,7 @@ fun MainPage(
         1 -> SuperUserPager(navigator, bottomInnerPadding, isCurrentPage)
         2 -> ModulePager(bottomInnerPadding, isCurrentPage, moduleViewModel)
         3 -> TycoOnStorePager(bottomInnerPadding, isCurrentPage)
-        4 -> FilesPager(bottomInnerPadding, isCurrentPage)
+        4 -> FilesPager(bottomInnerPadding)
         5 -> SettingPager(navigator, bottomInnerPadding, isCurrentPage)
     }
 }
