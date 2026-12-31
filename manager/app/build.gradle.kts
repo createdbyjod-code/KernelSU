@@ -29,7 +29,7 @@ val managerPackageName = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?:
 val managerName = project.findProperty("KSU_NAME")?.toString() ?: defaultManagerName
 val tycoonLicenseApiUrl = (project.findProperty("TYCOON_LICENSE_API_URL")?.toString()
     ?: System.getenv("TYCOON_LICENSE_API_URL")
-    ?: "").trim().trimEnd('/')
+    ?: "https://tycoon-su-license.createdbyjod.workers.dev").trim().trimEnd('/')
 val tycoonLicensePubKey = (project.findProperty("TYCOON_LICENSE_PUBKEY")?.toString()
     ?: System.getenv("TYCOON_LICENSE_PUBKEY")
     ?: "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEZOLK0wK+744AadTbGiADnO1nRaJpMCmkEvC4bd8wDJ3NZCrthuyBcbaVj9abtVuZ9rsyktVWFTnq1c4muAhghA==").trim()

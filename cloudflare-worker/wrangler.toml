@@ -5,4 +5,4 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "tycoon-su-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "c2312aa5-e5c1-410d-ba1e-7abea43a190e"
