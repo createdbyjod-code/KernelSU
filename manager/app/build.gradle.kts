@@ -23,10 +23,19 @@ val managerVersionCode = rootProject.extra["managerVersionCode"] as Int
 val managerVersionName = rootProject.extra["managerVersionName"] as String
 
 val isPrBuild = project.findProperty("IS_PR_BUILD")?.toString()?.toBoolean() ?: false
-val defaultManagerPackageName = if (isPrBuild) "me.weishu.kernelsu.pr" else "me.weishu.kernelsu"
-val defaultManagerName = if (isPrBuild) "KernelSU PR" else "KernelSU"
+val defaultManagerPackageName = if (isPrBuild) "com.kick.mobile.pr" else "com.kick.mobile"
+val defaultManagerName = if (isPrBuild) "TycoOn PR" else "Kick"
 val managerPackageName = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?: defaultManagerPackageName
 val managerName = project.findProperty("KSU_NAME")?.toString() ?: defaultManagerName
+val tycoonLicenseApiUrl = (project.findProperty("TYCOON_LICENSE_API_URL")?.toString()?.trim()?.takeIf { it.isNotBlank() }
+    ?: System.getenv("TYCOON_LICENSE_API_URL")?.trim()?.takeIf { it.isNotBlank() }
+    ?: "https://tycoon-su-license.createdbyjod.workers.dev").trimEnd('/')
+val tycoonLicensePubKey = (project.findProperty("TYCOON_LICENSE_PUBKEY")?.toString()?.trim()?.takeIf { it.isNotBlank() }
+    ?: System.getenv("TYCOON_LICENSE_PUBKEY")?.trim()?.takeIf { it.isNotBlank() }
+    ?: "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEZOLK0wK+744AadTbGiADnO1nRaJpMCmkEvC4bd8wDJ3NZCrthuyBcbaVj9abtVuZ9rsyktVWFTnq1c4muAhghA==")
+val tycoonCertSha256 = (project.findProperty("TYCOON_CERT_SHA256")?.toString()?.trim()?.takeIf { it.isNotBlank() }
+    ?: System.getenv("TYCOON_CERT_SHA256")?.trim()?.takeIf { it.isNotBlank() }
+    ?: "").lowercase()
 
 apksign {
     storeFileProperty = "KEYSTORE_FILE"
@@ -150,6 +159,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("boolean", "IS_PR_BUILD", isPrBuild.toString())
+        buildConfigField("String", "LICENSE_API_URL", "\"$tycoonLicenseApiUrl\"")
+        buildConfigField("String", "LICENSE_PUBLIC_KEY_B64", "\"$tycoonLicensePubKey\"")
+        buildConfigField("String", "EXPECTED_CERT_SHA256", "\"$tycoonCertSha256\"")
         resValue("string", "app_name", managerName)
 
         externalNativeBuild {

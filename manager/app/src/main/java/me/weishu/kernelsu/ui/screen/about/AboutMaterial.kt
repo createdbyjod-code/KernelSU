@@ -76,12 +76,12 @@ fun AboutScreenMaterial(
                         modifier = Modifier
                             .size(80.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White)
+                            .background(Color.Black)
                     ) {
                         Image(
                             painter = painterResource(id = state.appIconRes),
                             contentDescription = null,
-                            contentScale = FixedScale(1f)
+                            modifier = Modifier.size(64.dp),
                         )
                     }
                     Text(

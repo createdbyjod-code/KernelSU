@@ -111,6 +111,7 @@ fun AboutScreenMiuix(
     val barBlurBackdrop = rememberBlurBackdrop(enableBlur)
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             GlassTopAppBar(
                 backdrop = barBlurBackdrop,

@@ -42,6 +42,9 @@ import top.yukonga.miuix.kmp.icon.symbol.SettingsFill
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.symbol.SymbolWeights
 import top.yukonga.miuix.kmp.symbol.toImageVector
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Storefront
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -78,14 +81,14 @@ fun BottomBarMiuix(
             selectedIndex = mainState.selectedPage,
             onSelect = { mainState.animateToPage(it) },
             backdrop = blurBackdrop.takeIf { isRuntimeShaderSupported() },
-            modifier = guardedModifier.padding(horizontal = 24.dp).widthIn(max = 400.dp),
+            modifier = guardedModifier.padding(horizontal = 8.dp).widthIn(max = 540.dp),
         )
     } else {
         val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             .let { inset -> if (inset != 0.dp) 8.dp + inset else 28.dp }
         FloatingBottomBar(
             modifier = guardedModifier
-                .padding(start = 28.dp, end = 28.dp, bottom = bottomPadding),
+                .padding(start = 10.dp, end = 10.dp, bottom = bottomPadding),
             selectedIndex = mainState.selectedPage,
             onSelected = { mainState.animateToPage(it) },
             backdrop = backdrop,
@@ -98,7 +101,7 @@ fun BottomBarMiuix(
                     onClick = {
                         activateTab(index)
                     },
-                    modifier = Modifier.defaultMinSize(minWidth = 76.dp)
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp)
                 ) {
                     // Icon and label take LocalContentColor so the FloatingBottomBar backdrop copy
                     // can recolor them to the accent tone inside the indicator pill.
@@ -116,11 +119,11 @@ fun BottomBarMiuix(
                     }
                     Text(
                         text = item.label,
-                        fontSize = 11.sp,
-                        lineHeight = 14.sp,
+                        fontSize = 9.sp,
+                        lineHeight = 12.sp,
                         maxLines = 1,
                         softWrap = false,
-                        overflow = TextOverflow.Visible
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -133,8 +136,10 @@ enum class BottomBarDestination(
     val icon: ImageVector,
 ) {
     Home(R.string.home, MiuixIcons.Symbol.HomeFill.toImageVector()),
-    SuperUser(R.string.superuser, MiuixIcons.Symbol.PrivacySecurity.toImageVector()),
+    SuperUser(R.string.root_tab, MiuixIcons.Symbol.PrivacySecurity.toImageVector()),
     Module(R.string.module, MiuixIcons.Symbol.OuterScreenApps.toImageVector(weight = SymbolWeights.Max)),
+    Store(R.string.store_tab, Icons.Rounded.Storefront),
+    Files(R.string.files_tab, Icons.Rounded.FolderOpen),
     Setting(R.string.settings, MiuixIcons.Symbol.SettingsFill.toImageVector())
 }
 

@@ -1,0 +1,8 @@
+name = "tycoon-su-license"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tycoon-su-db"
+database_id = "c2312aa5-e5c1-410d-ba1e-7abea43a190e"

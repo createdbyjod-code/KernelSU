@@ -452,6 +452,9 @@ fun SettingPagerMaterial(
                     snackbarHostState = snackBarHost,
                 )
             }
+            TycoOnStealthCard(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+            )
             Spacer(modifier = Modifier.height(bottomInnerPadding))
         }
     }

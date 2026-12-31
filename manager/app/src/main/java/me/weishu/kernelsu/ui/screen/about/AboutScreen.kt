@@ -17,13 +17,13 @@ fun AboutScreen() {
     val uriHandler = LocalUriHandler.current
     val htmlString = stringResource(
         id = R.string.about_source_code,
-        "<b><a href=\"https://github.com/KOWX712/KernelSU\">GitHub</a></b>",
-        "<b><a href=\"https://t.me/kowsu_build\">Telegram</a></b>"
+        "<b><a href=\"https://night377777.github.io/\">Dev Web</a></b>",
+        "<b><a href=\"https://t.me/Night37777\">@Night37777</a></b>"
     )
     val state = AboutUiState(
         title = stringResource(R.string.about),
-        appName = AppInfo.appName(),
-        appIconRes = AppInfo.appIconRes(),
+        appName = stringResource(R.string.brand_name),
+        appIconRes = R.drawable.ic_kick_logo,
         versionName = BuildConfig.VERSION_NAME,
         links = extractLinks(htmlString),
     )

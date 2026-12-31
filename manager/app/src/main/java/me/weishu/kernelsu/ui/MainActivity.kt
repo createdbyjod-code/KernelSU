@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -69,11 +70,15 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.BgmAudioController
+import me.weishu.kernelsu.ui.component.LocalBgmAudioController
+import me.weishu.kernelsu.ui.component.VideoBackgroundContainer
 import me.weishu.kernelsu.ui.component.bottombar.BottomBar
 import me.weishu.kernelsu.ui.component.bottombar.MainPagerState
 import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
@@ -96,14 +101,17 @@ import me.weishu.kernelsu.ui.screen.about.AboutScreen
 import me.weishu.kernelsu.ui.screen.appprofile.AppProfileScreen
 import me.weishu.kernelsu.ui.screen.colorpalette.ColorPaletteScreen
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreen
+import me.weishu.kernelsu.ui.screen.files.FilesPager
 import me.weishu.kernelsu.ui.screen.flash.FlashScreen
 import me.weishu.kernelsu.ui.screen.home.HomePager
 import me.weishu.kernelsu.ui.screen.install.InstallScreen
+import me.weishu.kernelsu.ui.screen.keygate.KeyGateScreen
 import me.weishu.kernelsu.ui.screen.module.ModulePager
 import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoDetailScreen
 import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoScreen
 import me.weishu.kernelsu.ui.screen.scriptrun.ScriptRunScreen
 import me.weishu.kernelsu.ui.screen.settings.SettingPager
+import me.weishu.kernelsu.ui.screen.store.TycoOnStorePager
 import me.weishu.kernelsu.ui.screen.sulog.SulogScreen
 import me.weishu.kernelsu.ui.screen.superuser.SuperUserPager
 import me.weishu.kernelsu.ui.screen.template.AppProfileTemplateScreen
@@ -115,10 +123,13 @@ import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.theme.LocalEnableFloatingBottomBar
 import me.weishu.kernelsu.ui.theme.LocalEnableNavigationBadge
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
+import me.weishu.kernelsu.ui.util.LicenseManager
+import me.weishu.kernelsu.ui.util.LicenseResult
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
 import me.weishu.kernelsu.ui.util.getSuperuserCount
 import me.weishu.kernelsu.ui.util.LocalScrollAnimation
 import me.weishu.kernelsu.ui.util.LocalShowSwitchIcon
+import me.weishu.kernelsu.ui.util.StealthManager
 import me.weishu.kernelsu.ui.util.install
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import me.weishu.kernelsu.ui.util.rememberContentReady
@@ -159,6 +170,7 @@ open class MainActivity : ComponentActivity() {
 
         val isManager = Natives.isManager
         if (isManager && Natives.kernelUAPIVersion == Natives.managerUAPIVersion) install()
+        StealthManager.applyExcludeFromRecents(this, StealthManager.isManagerHidden(this))
 
         if (savedInstanceState == null) intent?.let { intentChannel.trySend(it) }
 
@@ -168,6 +180,7 @@ open class MainActivity : ComponentActivity() {
             val moduleViewModel = viewModel<ModuleViewModel>()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val selectedMainPage by viewModel.selectedMainPage.collectAsStateWithLifecycle()
+            var bgmMuted by remember { mutableStateOf(true) }
             val appSettings = uiState.appSettings
             val uiMode = uiState.uiMode
             val darkMode = appSettings.colorMode.isDark || (appSettings.colorMode.isSystem && isSystemInDarkTheme())
@@ -215,7 +228,11 @@ open class MainActivity : ComponentActivity() {
                 LocalUiMode provides uiMode,
                 LocalShowSwitchIcon provides appSettings.showSwitchIcon,
                 LocalScrollAnimation provides appSettings.scrollAnimation,
-                LocalClassicUi provides appSettings.classicUi
+                LocalClassicUi provides appSettings.classicUi,
+                LocalBgmAudioController provides BgmAudioController(
+                    isMuted = bgmMuted,
+                    onToggleMute = { bgmMuted = !bgmMuted },
+                ),
             ) {
                 KernelSUTheme(appSettings = appSettings, uiMode = uiMode) {
                     val swipeDismiss = if (uiState.enableSwipeDismiss) {
@@ -314,23 +331,65 @@ open class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    when (uiMode) {
-                        UiMode.Material -> androidx.compose.material3.Scaffold(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
-                        ) {
-                            IntentDispatcher(intentChannel = intentChannel)
-                            navDisplay()
+                    VideoBackgroundContainer(isMuted = bgmMuted) {
+                        var licenseActivated by remember {
+                            mutableStateOf(
+                                LicenseManager.verifyApkIntegrity(context) &&
+                                    LicenseManager.hasSavedActivation(context)
+                            )
+                        }
+                        var licenseError by remember {
+                            mutableStateOf(
+                                if (!LicenseManager.verifyApkIntegrity(context)) {
+                                    "Modified APK signature detected."
+                                } else null
+                            )
                         }
 
-                        UiMode.Miuix -> {
-                            val pageBackdrop = rememberBlurBackdrop(uiState.enableBlur)
-                            Scaffold {
-                                CompositionLocalProvider(LocalPageBackdrop provides pageBackdrop) {
-                                    GlassModalFocusHost(activeDestination = navigator.current()) {
-                                        IntentDispatcher(intentChannel = intentChannel)
-                                        GlassMenuHost {
-                                            Box(Modifier.then(if (pageBackdrop != null) Modifier.layerBackdrop(pageBackdrop) else Modifier)) {
-                                                navDisplay()
+                        LaunchedEffect(licenseActivated) {
+                            if (licenseActivated) {
+                                while (true) {
+                                    val res = LicenseManager.heartbeat(context)
+                                    if (res is LicenseResult.Blocked) {
+                                        licenseError = res.message
+                                        licenseActivated = false
+                                        break
+                                    }
+                                    delay(25_000L)
+                                }
+                            }
+                        }
+
+                        if (!licenseActivated) {
+                            KeyGateScreen(
+                                initialError = licenseError,
+                                onActivated = {
+                                    licenseError = null
+                                    licenseActivated = true
+                                }
+                            )
+                        } else {
+                            when (uiMode) {
+                                UiMode.Material -> androidx.compose.material3.Scaffold(
+                                    containerColor = Color.Transparent
+                                ) {
+                                    IntentDispatcher(intentChannel = intentChannel)
+                                    navDisplay()
+                                }
+
+                                UiMode.Miuix -> {
+                                    val pageBackdrop = rememberBlurBackdrop(uiState.enableBlur)
+                                    Scaffold(
+                                        containerColor = Color.Transparent
+                                    ) {
+                                        CompositionLocalProvider(LocalPageBackdrop provides pageBackdrop) {
+                                            GlassModalFocusHost(activeDestination = navigator.current()) {
+                                                IntentDispatcher(intentChannel = intentChannel)
+                                                GlassMenuHost {
+                                                    Box(Modifier.then(if (pageBackdrop != null) Modifier.layerBackdrop(pageBackdrop) else Modifier)) {
+                                                        navDisplay()
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -342,6 +401,11 @@ open class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        StealthManager.applyExcludeFromRecents(this, StealthManager.isManagerHidden(this))
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -451,13 +515,9 @@ fun MainScreen(
     } else {
         NavigationBadgeState()
     }
-    val surfaceColor = when (uiMode) {
-        UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
-        UiMode.Miuix -> MiuixTheme.colorScheme.surface
-    }
     val blurBackdrop = rememberBlurBackdrop(uiMode == UiMode.Miuix && enableBlur && !useNavigationRail && !enableFloatingBottomBar)
 
-    val backdrop = rememberLayerBackdrop(backgroundColor = surfaceColor)
+    val backdrop = rememberLayerBackdrop(backgroundColor = Color.Transparent)
 
     val settledPage = mainPagerState.pagerState.settledPage
     LaunchedEffect(settledPage) {
@@ -501,7 +561,7 @@ fun MainScreen(
                             )
                             .then(if (enableFloatingBottomBar && isRuntimeShaderSupported()) Modifier.layerBackdrop(backdrop) else Modifier),
                         state = mainPagerState.pagerState,
-                        beyondViewportPageCount = if (contentReady) 3 else 0,
+                        beyondViewportPageCount = if (contentReady) 5 else 0,
                         overscrollEffect = null,
                         userScrollEnabled = isFullFeatured && !interceptPagerGestures,
                         pageNestedScrollConnection = if (interceptPagerGestures) {
@@ -548,7 +608,7 @@ fun MainScreen(
 
             when (uiMode) {
                 UiMode.Material -> androidx.compose.material3.Scaffold(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = Color.Transparent
                 ) {
                     Row {
                         if (materialRailState != null) {
@@ -564,7 +624,10 @@ fun MainScreen(
                     }
                 }
 
-                UiMode.Miuix -> Scaffold(popupHost = {}) { _ ->
+                UiMode.Miuix -> Scaffold(
+                    containerColor = Color.Transparent,
+                    popupHost = {}
+                ) { _ ->
                     if (glassRailState != null) {
                         NavigationRailMiuix(navigationBadge, glassRailState) { pagerContent(navBarBottomPadding) }
                     } else {
@@ -589,12 +652,16 @@ fun MainScreen(
             when (uiMode) {
                 UiMode.Material -> androidx.compose.material3.Scaffold(
                     bottomBar = bottomBar,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = Color.Transparent
                 ) { innerPadding ->
                     pagerContent(innerPadding.calculateBottomPadding())
                 }
 
-                UiMode.Miuix -> Scaffold(bottomBar = bottomBar, popupHost = {}) { innerPadding ->
+                UiMode.Miuix -> Scaffold(
+                    bottomBar = bottomBar,
+                    containerColor = Color.Transparent,
+                    popupHost = {}
+                ) { innerPadding ->
                     pagerContent(innerPadding.calculateBottomPadding())
                 }
             }
@@ -659,7 +726,9 @@ fun MainPage(
         0 -> HomePager(navigator, bottomInnerPadding, isCurrentPage)
         1 -> SuperUserPager(navigator, bottomInnerPadding, isCurrentPage)
         2 -> ModulePager(bottomInnerPadding, isCurrentPage, moduleViewModel)
-        3 -> SettingPager(navigator, bottomInnerPadding, isCurrentPage)
+        3 -> TycoOnStorePager(bottomInnerPadding, isCurrentPage)
+        4 -> FilesPager(bottomInnerPadding, isCurrentPage)
+        5 -> SettingPager(navigator, bottomInnerPadding, isCurrentPage)
     }
 }
 

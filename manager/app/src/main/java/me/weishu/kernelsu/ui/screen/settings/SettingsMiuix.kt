@@ -59,6 +59,7 @@ fun SettingPagerMiuix(
     val showSendLogDialog = rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             GlassTopAppBar(
                 expandable = !shouldShowSplitPane(),
@@ -357,6 +358,9 @@ fun SettingPagerMiuix(
                             onClick = actions.onOpenAbout,
                         )
                     }
+                    TycoOnStealthCard(
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
                     Spacer(Modifier.height(bottomInnerPadding))
                 }
             }
