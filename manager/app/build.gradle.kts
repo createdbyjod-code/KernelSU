@@ -181,7 +181,7 @@ android {
     productFlavors {
         create("twitch") {
             dimension = "variant"
-            applicationId = "io.github.createdbyjodcode.manager.twitch"
+            applicationId = "tv.twitch.android.app"
             versionCode = 37
             versionName = "37"
             resValue("string", "app_name", "Twitch")
@@ -194,7 +194,7 @@ android {
         }
         create("chunqiu") {
             dimension = "variant"
-            applicationId = "io.github.createdbyjodcode.manager.chunqiu"
+            applicationId = "com.chunqiunativecheck"
             versionCode = 37
             versionName = "37"
             resValue("string", "app_name", "Chunqiu Native Check")
@@ -207,7 +207,7 @@ android {
         }
         create("netmirror") {
             dimension = "variant"
-            applicationId = "io.github.createdbyjodcode.manager.netmirror"
+            applicationId = "app.netmirror.nmv2"
             versionCode = 37
             versionName = "37"
             resValue("string", "app_name", "NetMirror")
@@ -220,7 +220,7 @@ android {
         }
         create("reddit") {
             dimension = "variant"
-            applicationId = "io.github.createdbyjodcode.manager.reddit"
+            applicationId = "com.reddit.frontpage"
             versionCode = 37
             versionName = "37"
             resValue("string", "app_name", "Reddit")
@@ -233,7 +233,7 @@ android {
         }
         create("kick") {
             dimension = "variant"
-            applicationId = "io.github.createdbyjodcode.manager.kick"
+            applicationId = "com.kick.streaming"
             versionCode = 37
             versionName = "37"
             resValue("string", "app_name", "Kick-Go Live")
