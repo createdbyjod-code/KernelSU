@@ -76,17 +76,21 @@ object BuiltinScriptRunner {
         return target
     }
 
-    fun startInteractiveRootProcess(context: Context): Process {
+    fun startInteractiveRootProcess(context: Context): Pair<Process, OutputStreamWriter> {
         val scriptFile = extractScript(context)
         val ksudPath = context.applicationInfo.nativeLibraryDir + File.separator + "libksud.so"
         val cmd = if (File(ksudPath).exists()) {
-            listOf(ksudPath, "debug", "su", "-c", "sh '${scriptFile.absolutePath}'")
+            listOf(ksudPath, "debug", "su")
         } else {
-            listOf("su", "-c", "sh '${scriptFile.absolutePath}'")
+            listOf("su")
         }
-        return ProcessBuilder(cmd)
+        val proc = ProcessBuilder(cmd)
             .redirectErrorStream(true)
             .start()
+        val writer = OutputStreamWriter(proc.outputStream, Charsets.UTF_8)
+        writer.write("sh '${scriptFile.absolutePath}'; exit\n")
+        writer.flush()
+        return proc to writer
     }
 }
 
@@ -102,9 +106,12 @@ fun TycoOnScriptCard(modifier: Modifier = Modifier) {
     var isWaitingInput by remember { mutableStateOf(false) }
     var exitCode by remember { mutableStateOf<Int?>(null) }
     var activeProcess by remember { mutableStateOf<Process?>(null) }
+    var activeWriter by remember { mutableStateOf<OutputStreamWriter?>(null) }
 
     fun killActiveProcess() {
+        runCatching { activeWriter?.close() }
         runCatching { activeProcess?.destroyForcibly() }
+        activeWriter = null
         activeProcess = null
         isRunning = false
         isWaitingInput = false
@@ -128,8 +135,9 @@ fun TycoOnScriptCard(modifier: Modifier = Modifier) {
 
         scope.launch(Dispatchers.IO) {
             try {
-                val proc = BuiltinScriptRunner.startInteractiveRootProcess(context)
+                val (proc, writer) = BuiltinScriptRunner.startInteractiveRootProcess(context)
                 activeProcess = proc
+                activeWriter = writer
                 val reader = BufferedReader(InputStreamReader(proc.inputStream))
                 val buf = CharArray(256)
                 var readCount: Int
@@ -141,7 +149,9 @@ fun TycoOnScriptCard(modifier: Modifier = Modifier) {
                     val waiting = snapshot.contains("Enter") || snapshot.contains("wanna go high")
                     withContext(Dispatchers.Main) {
                         outputText = snapshot
-                        if (waiting) isWaitingInput = true
+                        if (waiting) {
+                            isWaitingInput = true
+                        }
                     }
                 }
                 val code = proc.waitFor()
@@ -149,6 +159,7 @@ fun TycoOnScriptCard(modifier: Modifier = Modifier) {
                     exitCode = code
                     isRunning = false
                     isWaitingInput = false
+                    activeWriter = null
                     activeProcess = null
                 }
             } catch (t: Throwable) {
@@ -157,6 +168,7 @@ fun TycoOnScriptCard(modifier: Modifier = Modifier) {
                     exitCode = -1
                     isRunning = false
                     isWaitingInput = false
+                    activeWriter = null
                     activeProcess = null
                 }
             }
@@ -164,14 +176,13 @@ fun TycoOnScriptCard(modifier: Modifier = Modifier) {
     }
 
     fun sendEnterToProcess() {
-        val proc = activeProcess ?: return
+        val writer = activeWriter ?: return
         isWaitingInput = false
         scope.launch(Dispatchers.IO) {
             runCatching {
-                OutputStreamWriter(proc.outputStream).use { writer ->
-                    writer.write("\n")
-                    writer.flush()
-                }
+                writer.write("\n")
+                writer.write("exit\n")
+                writer.flush()
             }
         }
     }

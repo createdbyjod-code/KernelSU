@@ -406,11 +406,29 @@ async function handleAdminApi(request, env, path) {
 
   if (path === "/api/admin/keys/generate" && request.method === "POST") {
     const body = await request.json().catch(() => ({}));
-    const count = Math.max(1, Math.min(100, Number(body.count) || 1));
+    const rawCustom = String(body.customKey || "").trim().toUpperCase().replace(/[^A-Z0-9._-]/g, "");
     const label = String(body.label || "").trim().slice(0, 80);
     const days = Number(body.days) || 0;
     const expiresAt = days > 0 ? now + Math.floor(days * 86400 * 1000) : 0;
 
+    if (rawCustom) {
+      if (rawCustom.length < 3 || rawCustom.length > 48) {
+        return json({ error: "Custom key must be 3–48 chars (A-Z, 0-9, -, _, .)" }, 400);
+      }
+      const exists = await env.DB.prepare("SELECT key_code FROM licenses WHERE key_code = ?").bind(rawCustom).first();
+      if (exists) {
+        return json({ error: `Key "${rawCustom}" already exists` }, 409);
+      }
+      await env.DB.prepare(
+        "INSERT INTO licenses (key_code, label, hwid, status, expires_at, created_at) VALUES (?, ?, NULL, 'active', ?, ?)"
+      )
+        .bind(rawCustom, label, expiresAt, now)
+        .run();
+      await logEvent(env.DB, "keys_generated", "", rawCustom, `custom label=${label}`);
+      return json({ created: [rawCustom], expiresAt });
+    }
+
+    const count = Math.max(1, Math.min(100, Number(body.count) || 1));
     const created = [];
     for (let i = 0; i < count; i++) {
       const k = generateKey();
@@ -544,13 +562,15 @@ const ADMIN_HTML = `<!doctype html>
 
     <div class="card">
       <div class="row" style="margin-bottom:8px">
-        <input id="gLabel" placeholder="Label (optional)" style="flex:1;min-width:140px"/>
+        <input id="gCustom" placeholder="Custom key name (optional, e.g. TYCOON-VIP)" style="flex:1.4;min-width:190px"/>
+        <input id="gLabel" placeholder="Label (optional)" style="flex:1;min-width:130px"/>
         <input id="gCount" type="number" min="1" max="50" value="1" style="width:76px" title="Count"/>
         <input id="gDays" type="number" min="0" value="0" style="width:95px" placeholder="Days (0=life)" title="Expiry days (0=lifetime)"/>
         <button class="pri" onclick="genKeys()">Generate Key</button>
         <button onclick="loadAll()">Refresh</button>
         <button onclick="logout()">Logout</button>
       </div>
+      <div id="genErr" style="color:var(--red);font-size:12px;margin-bottom:6px"></div>
       <textarea id="newKeys" rows="3" class="hide" readonly></textarea>
     </div>
 
@@ -648,14 +668,22 @@ async function loadAll(){
 }
 function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 async function genKeys(){
+  const errEl = document.getElementById('genErr');
+  errEl.textContent = '';
   const res = await api('/api/admin/keys/generate', {
+    customKey: document.getElementById('gCustom').value.trim(),
     label: document.getElementById('gLabel').value,
     count: Number(document.getElementById('gCount').value)||1,
     days: Number(document.getElementById('gDays').value)||0,
   });
+  if (res.error) {
+    errEl.textContent = res.error;
+    return;
+  }
   const ta = document.getElementById('newKeys');
   ta.value = (res.created||[]).join('\\n');
   ta.classList.remove('hide');
+  document.getElementById('gCustom').value = '';
   loadAll();
 }
 async function revoke(hwid, status){ await api('/api/admin/device/revoke', {hwid, status}); loadAll(); }
