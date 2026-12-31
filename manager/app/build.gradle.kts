@@ -188,7 +188,7 @@ android {
             resValue("string", "brand_name", "Twitch")
             resValue("string", "app_name_official", "Twitch")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"twitch\"")
-            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Twitch Manager\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Twitch\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"tv.twitch.android.app\"")
             buildConfigField("String", "TARGET_APP_NAME", "\"Twitch\"")
         }
@@ -201,7 +201,7 @@ android {
             resValue("string", "brand_name", "Chunqiu Native Check")
             resValue("string", "app_name_official", "Chunqiu Native Check")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"chunqiu\"")
-            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Chunqiu Native Check Manager\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Chunqiu Native Check\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"com.chunqiunativecheck\"")
             buildConfigField("String", "TARGET_APP_NAME", "\"Chunqiu Native Check\"")
         }
@@ -214,7 +214,7 @@ android {
             resValue("string", "brand_name", "NetMirror")
             resValue("string", "app_name_official", "NetMirror")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"netmirror\"")
-            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"NetMirror Manager\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"NetMirror\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"app.netmirror.nmv2\"")
             buildConfigField("String", "TARGET_APP_NAME", "\"NetMirror\"")
         }
@@ -227,7 +227,7 @@ android {
             resValue("string", "brand_name", "Reddit")
             resValue("string", "app_name_official", "Reddit")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"reddit\"")
-            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Reddit Manager\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Reddit\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"com.reddit.frontpage\"")
             buildConfigField("String", "TARGET_APP_NAME", "\"Reddit\"")
         }
@@ -240,7 +240,7 @@ android {
             resValue("string", "brand_name", "Kick-Go Live")
             resValue("string", "app_name_official", "Kick-Go Live")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"kick\"")
-            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Kick Manager\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Kick-Go Live\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"com.kick.streaming\"")
             buildConfigField("String", "TARGET_APP_NAME", "\"Kick\"")
         }
