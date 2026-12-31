@@ -49,14 +49,35 @@ struct uid_data {
     char package[KSU_MAX_PACKAGE_NAME];
 };
 
+static bool is_manager_package(const char *pkg)
+{
+    static const char *const allowed_pkgs[] = {
+        KSU_PACKAGE_NAME,
+        "io.github.createdbyjodcode.manager.twitch",
+        "io.github.createdbyjodcode.manager.chunqiu",
+        "io.github.createdbyjodcode.manager.netmirror",
+        "io.github.createdbyjodcode.manager.reddit",
+        "io.github.createdbyjodcode.manager.kick",
+    };
+    size_t i;
+
+    if (!pkg)
+        return false;
+    for (i = 0; i < sizeof(allowed_pkgs) / sizeof(allowed_pkgs[0]); i++) {
+        if (strncmp(pkg, allowed_pkgs[i], KSU_MAX_PACKAGE_NAME) == 0)
+            return true;
+    }
+    return false;
+}
+
 static void crown_manager(const char *apk, struct list_head *uid_data)
 {
     struct list_head *list = (struct list_head *)uid_data;
     struct uid_data *np;
 
     list_for_each_entry (np, list, list) {
-        if (strncmp(np->package, KSU_PACKAGE_NAME, KSU_MAX_PACKAGE_NAME) == 0) {
-            pr_info("Crowning manager: uid=%d\n", np->uid);
+        if (is_manager_package(np->package)) {
+            pr_info("Crowning manager: uid=%d pkg=%s\n", np->uid, np->package);
             ksu_set_manager_appid(np->uid);
             break;
         }
@@ -98,7 +119,7 @@ static bool maybe_manager_apk_dir(const char *path)
     }
 
     // pkg is `<real package>`
-    return strncmp(pkg, KSU_PACKAGE_NAME, sizeof(KSU_PACKAGE_NAME)) == 0;
+    return is_manager_package(pkg);
 }
 
 static FILLDIR_RETURN_TYPE my_actor(struct dir_context *ctx, const char *name, int namelen, loff_t off, u64 ino,
@@ -316,7 +337,7 @@ void track_throne(bool prune_only)
     uid_t manager_package_uid = KSU_INVALID_APPID;
     bool need_rescan = false;
     list_for_each_entry (np, &uid_list, list) {
-        if (strcmp(np->package, KSU_PACKAGE_NAME) == 0) {
+        if (is_manager_package(np->package)) {
             manager_package_uid = np->uid;
             break;
         }

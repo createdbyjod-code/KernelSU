@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="profile_umount_modules_summary">Iespējojot šo opciju, TycoOn SU varēs atjaunot visus moduļos šīs lietojumprogrammas modificētos failus.</string>
+    <string name="profile_umount_modules_summary">Iespējojot šo opciju, Root Manager varēs atjaunot visus moduļos šīs lietojumprogrammas modificētos failus.</string>
     <string name="failed_to_update_sepolicy">Neizdevās atjaunināt SELinux noteikumus: %s</string>
     <string name="settings_profile_template_summary">Pārvaldiet vietējo un tiešsaistes lietotņu profila veidni</string>
     <string name="app_profile_template_id_invalid">Nederīgs veidnes id</string>
@@ -15,7 +15,7 @@
     <string name="home_superuser_count">Superlietotāji: %d</string>
     <string name="home_module_count">Moduļi: %d</string>
     <string name="home_unsupported">Neatbalstīts</string>
-    <string name="home_unsupported_reason">TycoOn SU pagaidām atbalsta tikai GKI kodolus</string>
+    <string name="home_unsupported_reason">Root Manager pagaidām atbalsta tikai GKI kodolus</string>
     <string name="home_kernel">Kodols</string>
     <string name="home_manager_version">Pārvaldnieka versija</string>
     <string name="home_fingerprint">Pirkstu nospiedums</string>
@@ -43,7 +43,7 @@
     <string name="show_system_apps">Rādīt sistēmas lietotnes</string>
     <string name="send_log">Sūtīt žurnālus</string>
     <string name="reboot_to_apply">Restartējiet, lai stātos spēkā</string>
-    <string name="home_click_to_learn_kernelsu">Uzzināt, kā instalēt TycoOn SU un izmantot moduļus</string>
+    <string name="home_click_to_learn_kernelsu">Uzzināt, kā instalēt Root Manager un izmantot moduļus</string>
     <string name="profile_default">Noklusējums</string>
     <string name="profile_template">Veidne</string>
     <string name="profile_custom">Pielāgots</string>
@@ -111,9 +111,9 @@
     <string name="settings_uninstall">Atinstalēt</string>
     <string name="settings_uninstall_temporary">Pagaidu atinstalēšana</string>
     <string name="settings_restore_stock_image">Atjaunot oriģinālo attēlu</string>
-    <string name="settings_uninstall_temporary_message">Īslaicīgi atinstalēt TycoOn SU, pēc nākamās restartēšanas atjaunot sākotnējo stāvokli.</string>
-    <string name="settings_uninstall_permanent_message">TycoOn SU (saknes un visu moduļu) pilnīga atinstalēšana.</string>
-    <string name="settings_restore_stock_image_message">Atjaunojot rūpnīcas attēlu (ja ir dublējums), ko parasti izmanto pirms OTA; ja nepieciešams atinstalēt TycoOn SU, lūdzu, izmantojiet \"Neatgriezeniski atinstalēt\".</string>
+    <string name="settings_uninstall_temporary_message">Īslaicīgi atinstalēt Root Manager, pēc nākamās restartēšanas atjaunot sākotnējo stāvokli.</string>
+    <string name="settings_uninstall_permanent_message">Root Manager (saknes un visu moduļu) pilnīga atinstalēšana.</string>
+    <string name="settings_restore_stock_image_message">Atjaunojot rūpnīcas attēlu (ja ir dublējums), ko parasti izmanto pirms OTA; ja nepieciešams atinstalēt Root Manager, lūdzu, izmantojiet \"Neatgriezeniski atinstalēt\".</string>
     <string name="selected_lkm">Izvēlētais lkm: %s</string>
     <string name="grant_root_failed">Neizdevās piešķirt sakni!</string>
     <string name="open">Atvērt</string>
@@ -132,8 +132,8 @@
     <string name="settings_sucompat">Pārvirzīt su bināro failu</string>
     <string name="settings_sucompat_summary">Pārvirzīt /system/bin/su uz ksud lietotnēm, kurām piešķirta Superuser atļauja lietotnes profilā; efektīva tikai jauniem procesiem.</string>
     <string name="settings_kernel_umount">Kodola atvienošana</string>
-    <string name="settings_kernel_umount_summary">Kodola līmeņa atvienošanas uzvedība, ko kontrolē TycoOn SU</string>
-    <string name="profile_flags_desc_no_new_privs">Novērš turpmāku privilēģiju paaugstināšanu, izmantojot TycoOn SU, šī root profila kontekstā.</string>
+    <string name="settings_kernel_umount_summary">Kodola līmeņa atvienošanas uzvedība, ko kontrolē Root Manager</string>
+    <string name="profile_flags_desc_no_new_privs">Novērš turpmāku privilēģiju paaugstināšanu, izmantojot Root Manager, šī root profila kontekstā.</string>
     <string name="install_force_backup">Dublēt kā sākotnējo attēlu</string>
     <string name="install_force_backup_summary">Lūdzu, pārliecinieties, ka izvēlētais boot attēls ir sākotnējais attēls</string>
     <string name="settings_theme_pure_black">Pilnīgi melns fons</string>

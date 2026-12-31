@@ -353,7 +353,7 @@ fun TyDevLinksRow(
             modifier = Modifier.weight(1f),
             icon = Icons.Rounded.Language,
             title = stringResource(R.string.home_learn_kernelsu),
-            subtitle = "night377777.github.io",
+            subtitle = "createdbyjod-code/KernelSU",
             accent = TyColors.AccentGlow,
             onClick = { onOpenUrl(devWebUrl) },
         )

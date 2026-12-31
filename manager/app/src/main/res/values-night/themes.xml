@@ -9,13 +9,13 @@
     <style name="Theme.KernelSU.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@android:color/black</item>
         <item name="windowSplashScreenIconBackgroundColor">@color/ic_splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_kick_adaptive_fg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_manager_fg</item>
         <item name="windowSplashScreenAnimationDuration">500</item>
         <item name="postSplashScreenTheme">@style/Theme.KernelSU</item>
     </style>
 
     <style name="Theme.KernelSU.Starting.Kowsu" parent="Theme.KernelSU.Starting">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_kick_adaptive_fg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_manager_fg</item>
     </style>
 
     <style name="Theme.KernelSU.WebUI" parent="Theme.KernelSU" />

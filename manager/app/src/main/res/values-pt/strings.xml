@@ -9,7 +9,7 @@
     <string name="home_kernel">Kernel</string>
     <string name="install">Instalar</string>
     <string name="home_unsupported">Sem suporte</string>
-    <string name="home_unsupported_reason">TycoOn SU suporta apenas kernels GKI agora</string>
+    <string name="home_unsupported_reason">Root Manager suporta apenas kernels GKI agora</string>
     <string name="home_selinux_status">Status do SELinux</string>
     <string name="home_manager_version">Versão do aplicativo</string>
     <string name="module_failed_to_disable">Falha ao desativar o módulo: %s</string>
@@ -39,7 +39,7 @@
     <string name="send_log">Enviar log</string>
     <string name="module_uninstall_success">%s desinstalado</string>
     <string name="show_system_apps">Mostrar aplicativos do sistema</string>
-    <string name="home_click_to_learn_kernelsu">Aprenda a instalar o TycoOn SU e usar os módulos</string>
+    <string name="home_click_to_learn_kernelsu">Aprenda a instalar o Root Manager e usar os módulos</string>
     <string name="profile_namespace_individual">Individual</string>
     <string name="profile_namespace_global">Global</string>
     <string name="profile_namespace_inherited">Herdado</string>
@@ -61,7 +61,7 @@
     <string name="settings_umount_modules_default">Módulos desativados por padrão</string>
     <string name="settings_umount_modules_default_summary">O valor padrão global para \"Módulos Umount\" em Perfis de Aplicativos. Se ativado, removerá todas as modificações de módulo do sistema para aplicativos que não possuem um Perfil definido.</string>
     <string name="profile_selinux_rules">Regras</string>
-    <string name="profile_umount_modules_summary">Ativar esta opção permitirá que o TycoOn SU restaure quaisquer arquivos modificados pelos módulos para este aplicativo.</string>
+    <string name="profile_umount_modules_summary">Ativar esta opção permitirá que o Root Manager restaure quaisquer arquivos modificados pelos módulos para este aplicativo.</string>
     <string name="module_start_downloading">Iniciar o download: %s</string>
     <string name="module_downloading">Baixando módulo: %s</string>
     <string name="failed_to_update_sepolicy">Falha ao atualizar as regras do SELinux para: %s</string>
@@ -78,8 +78,8 @@
     <string name="settings_sucompat">Redirecionar binário su</string>
     <string name="settings_sucompat_summary">Permite que apps com permissão de Superutilizador no Perfil da App obtenham um shell de superutilizador executando /system/bin/su; eficaz apenas para novos processos.</string>
     <string name="settings_kernel_umount">Desmontar kernel</string>
-    <string name="settings_kernel_umount_summary">Comportamento de desmontagem ao nível do kernel controlado pelo TycoOn SU</string>
-    <string name="profile_flags_desc_no_new_privs">Impede uma escalada adicional de privilégios via TycoOn SU dentro do contexto deste perfil root.</string>
+    <string name="settings_kernel_umount_summary">Comportamento de desmontagem ao nível do kernel controlado pelo Root Manager</string>
+    <string name="profile_flags_desc_no_new_privs">Impede uma escalada adicional de privilégios via Root Manager dentro do contexto deste perfil root.</string>
     <string name="install_force_backup">Fazer backup como imagem original</string>
     <string name="install_force_backup_summary">Certifique-se de que a imagem de boot selecionada seja a imagem original</string>
     <string name="settings_theme_pure_black">Fundo preto puro</string>

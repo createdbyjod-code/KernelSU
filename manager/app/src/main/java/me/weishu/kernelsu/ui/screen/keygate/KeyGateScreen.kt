@@ -86,7 +86,7 @@ fun KeyGateScreen(
 
     fun copyHwid() {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("TycoOn SU HWID", hwid))
+        cm.setPrimaryClip(ClipData.newPlainText("Manager HWID", hwid))
         Toast.makeText(context, "HWID copied: $hwid", Toast.LENGTH_SHORT).show()
     }
 
@@ -102,7 +102,7 @@ fun KeyGateScreen(
         scope.launch {
             when (val res = LicenseManager.activate(context, cleaned)) {
                 is LicenseResult.Active -> {
-                    Toast.makeText(context, "TycoOn SU Activated!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "${me.weishu.kernelsu.BuildConfig.MANAGER_DISPLAY_NAME} Activated!", Toast.LENGTH_SHORT).show()
                     onActivated()
                 }
                 is LicenseResult.Blocked -> {

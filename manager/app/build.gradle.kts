@@ -153,8 +153,8 @@ android {
     defaultConfig {
         minSdk = androidMinSdkVersion
         targetSdk = androidTargetSdkVersion
-        versionCode = managerVersionCode
-        versionName = managerVersionName
+        versionCode = 37
+        versionName = "37"
         applicationId = managerPackageName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -162,7 +162,7 @@ android {
         buildConfigField("String", "LICENSE_API_URL", "\"$tycoonLicenseApiUrl\"")
         buildConfigField("String", "LICENSE_PUBLIC_KEY_B64", "\"$tycoonLicensePubKey\"")
         buildConfigField("String", "EXPECTED_CERT_SHA256", "\"$tycoonCertSha256\"")
-        resValue("string", "app_name", managerName)
+        buildConfigField("String", "MANAGER_VERSION_DISPLAY", "\"37\"")
 
         externalNativeBuild {
             cmake {
@@ -174,6 +174,75 @@ android {
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "riscv64")
+        }
+    }
+
+    flavorDimensions += "variant"
+    productFlavors {
+        create("twitch") {
+            dimension = "variant"
+            applicationId = "io.github.createdbyjodcode.manager.twitch"
+            versionCode = 37
+            versionName = "37"
+            resValue("string", "app_name", "Twitch Manager")
+            resValue("string", "brand_name", "Twitch Manager")
+            resValue("string", "app_name_official", "Twitch Manager")
+            buildConfigField("String", "MANAGER_VARIANT_ID", "\"twitch\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Twitch Manager\"")
+            buildConfigField("String", "TARGET_PACKAGE", "\"tv.twitch.android.app\"")
+            buildConfigField("String", "TARGET_APP_NAME", "\"Twitch\"")
+        }
+        create("chunqiu") {
+            dimension = "variant"
+            applicationId = "io.github.createdbyjodcode.manager.chunqiu"
+            versionCode = 37
+            versionName = "37"
+            resValue("string", "app_name", "Chunqiu Native Check Manager")
+            resValue("string", "brand_name", "Chunqiu Native Check Manager")
+            resValue("string", "app_name_official", "Chunqiu Native Check Manager")
+            buildConfigField("String", "MANAGER_VARIANT_ID", "\"chunqiu\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Chunqiu Native Check Manager\"")
+            buildConfigField("String", "TARGET_PACKAGE", "\"com.chunqiunativecheck\"")
+            buildConfigField("String", "TARGET_APP_NAME", "\"Chunqiu Native Check\"")
+        }
+        create("netmirror") {
+            dimension = "variant"
+            applicationId = "io.github.createdbyjodcode.manager.netmirror"
+            versionCode = 37
+            versionName = "37"
+            resValue("string", "app_name", "NetMirror Manager")
+            resValue("string", "brand_name", "NetMirror Manager")
+            resValue("string", "app_name_official", "NetMirror Manager")
+            buildConfigField("String", "MANAGER_VARIANT_ID", "\"netmirror\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"NetMirror Manager\"")
+            buildConfigField("String", "TARGET_PACKAGE", "\"app.netmirror.nmv2\"")
+            buildConfigField("String", "TARGET_APP_NAME", "\"NetMirror\"")
+        }
+        create("reddit") {
+            dimension = "variant"
+            applicationId = "io.github.createdbyjodcode.manager.reddit"
+            versionCode = 37
+            versionName = "37"
+            resValue("string", "app_name", "Reddit Manager")
+            resValue("string", "brand_name", "Reddit Manager")
+            resValue("string", "app_name_official", "Reddit Manager")
+            buildConfigField("String", "MANAGER_VARIANT_ID", "\"reddit\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Reddit Manager\"")
+            buildConfigField("String", "TARGET_PACKAGE", "\"com.reddit.frontpage\"")
+            buildConfigField("String", "TARGET_APP_NAME", "\"Reddit\"")
+        }
+        create("kick") {
+            dimension = "variant"
+            applicationId = "io.github.createdbyjodcode.manager.kick"
+            versionCode = 37
+            versionName = "37"
+            resValue("string", "app_name", "Kick Manager")
+            resValue("string", "brand_name", "Kick Manager")
+            resValue("string", "app_name_official", "Kick Manager")
+            buildConfigField("String", "MANAGER_VARIANT_ID", "\"kick\"")
+            buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Kick Manager\"")
+            buildConfigField("String", "TARGET_PACKAGE", "\"com.kick.streaming\"")
+            buildConfigField("String", "TARGET_APP_NAME", "\"Kick\"")
         }
     }
 

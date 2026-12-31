@@ -10,8 +10,8 @@
     <string name="settings_sucompat">Preusmeri su binarni fajl</string>
     <string name="settings_sucompat_summary">Preusmeri /system/bin/su na ksud za aplikacije sa dozvolom Superkorisnika u Profilu aplikacije; efektivno samo za nove procese.</string>
     <string name="settings_kernel_umount">Kernel umount</string>
-    <string name="settings_kernel_umount_summary">Ponašanje umount-a na nivou kernela kontrolisano od strane TycoOn SU-a</string>
-    <string name="profile_flags_desc_no_new_privs">Sprečava dalje podizanje privilegija putem TycoOn SU-a u okviru ovog root profila.</string>
+    <string name="settings_kernel_umount_summary">Ponašanje umount-a na nivou kernela kontrolisano od strane Root Manager-a</string>
+    <string name="profile_flags_desc_no_new_privs">Sprečava dalje podizanje privilegija putem Root Manager-a u okviru ovog root profila.</string>
     <string name="install_force_backup">Napravi rezervnu kopiju kao originalnu sliku</string>
     <string name="install_force_backup_summary">Uverite se da je izabrana boot slika originalna slika</string>
     <string name="home_lkm_update_available">Доступна је новија верзија уграђеног LKM-а. Додирните за ажурирање.</string>

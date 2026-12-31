@@ -170,7 +170,7 @@ private val STORE_APPS = listOf(
         packageName = "com.kick.streaming",
         category = "Streaming",
         iconRes = R.drawable.ic_app_kick_stream,
-        description = "Live streaming platform (separate from TycoOn manager).",
+        description = "Live streaming platform (separate from manager app).",
         compatibilityNote = "Listed with its original package identity; verify Play/DRM status accurately.",
         featured = true,
     ),
@@ -186,7 +186,7 @@ private val SERVICE_GUIDES = listOf(
             "2. Back up all personal data before proceeding.\n" +
             "3. Reboot to bootloader (`adb reboot bootloader`).\n" +
             "4. Pixel/AOSP: `fastboot flashing unlock` (Xiaomi requires Mi Unlock tool; Samsung uses Download Mode).\n" +
-            "5. Confirm on device screen. TycoOn does NOT execute bootloader unlock commands automatically.",
+            "5. Confirm on device screen. This manager does NOT execute bootloader unlock commands automatically.",
         warning = "WARNING: Unlocking the bootloader WIPES all user data and may void warranty or trip hardware flags (e.g., Knox).",
         accent = TyColors.AccentAmber,
     ),
@@ -366,7 +366,7 @@ fun TycoOnStorePager(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Icon(Icons.Rounded.Storefront, contentDescription = null, tint = TyColors.AccentRose, modifier = Modifier.size(20.dp))
                             Text(
-                                text = "TycoOn Store 🌸",
+                                text = "Store",
                                 color = TyColors.TextPrimary,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
@@ -374,7 +374,7 @@ fun TycoOnStorePager(
                         }
                         Text(
                             text = if (playGameMode) "Tap anywhere to flap · Score: $score · Best: $bestScore"
-                            else "Everything have a solution • TycoOn 🌸",
+                            else "${me.weishu.kernelsu.BuildConfig.MANAGER_DISPLAY_NAME} · Target: ${me.weishu.kernelsu.BuildConfig.TARGET_APP_NAME}",
                             color = if (playGameMode) TyColors.AccentAmber else TyColors.TextSecondary,
                             fontSize = 11.sp,
                             maxLines = 1,
@@ -414,8 +414,9 @@ fun TycoOnStorePager(
                     contentPadding = PaddingValues(bottom = bottomInnerPadding + 16.dp),
                     verticalArrangement = Arrangement.spacedBy(11.dp),
                 ) {
-                    // Featured Hero Banner
+                    // Featured Hero Banner highlighting this flavor's target integration
                     item(key = "hero") {
+                        val targetMeta = remember { queryInstalled(context, me.weishu.kernelsu.BuildConfig.TARGET_PACKAGE) }
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(20.dp),
@@ -430,19 +431,21 @@ fun TycoOnStorePager(
                                 verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Text(
-                                    text = "FEATURED ECOSYSTEM",
+                                    text = "MANAGER VARIANT · v${me.weishu.kernelsu.BuildConfig.VERSION_NAME}",
                                     color = TyColors.AccentRose,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Text(
-                                    text = "TycoOn 🌸 Hub & Diagnostics",
+                                    text = "${me.weishu.kernelsu.BuildConfig.MANAGER_DISPLAY_NAME}",
                                     color = TyColors.TextPrimary,
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Text(
-                                    text = "Integrated app directory, real AVC log & kernel diagnostics, bootloader safety guides, and built-in scripts. Everything have a solution • TycoOn 🌸",
+                                    text = "Target: ${me.weishu.kernelsu.BuildConfig.TARGET_APP_NAME} (${me.weishu.kernelsu.BuildConfig.TARGET_PACKAGE}) · " +
+                                        (if (targetMeta.installed) "Installed (${targetMeta.versionName})" else "Not installed") +
+                                        "\nReal AVC log & kernel diagnostics, compatibility checks, and bootloader safety guides.",
                                     color = TyColors.TextSecondary,
                                     fontSize = 12.sp,
                                     lineHeight = 17.sp,

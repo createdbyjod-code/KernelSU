@@ -71,7 +71,7 @@ jobs:
               -validity 3650 \
               -storepass "$KEYSTORE_PASSWORD" \
               -keypass "$KEY_PASSWORD" \
-              -dname "CN=TycoOn SU, O=TycoOn" \
+              -dname "CN=Root Manager Suite, O=Root Manager" \
               -storetype JKS \
               -keystore pr-key.jks
 
@@ -117,7 +117,7 @@ jobs:
     needs: generate-key
     uses: ./.github/workflows/build-lkm.yml
     with:
-      package_name: 'com.kick.mobile'
+      package_name: 'io.github.createdbyjodcode.manager.kick'
       expected_size: ${{ needs.generate-key.outputs.expected_size || '' }}
       expected_hash: ${{ needs.generate-key.outputs.expected_hash || '' }}
     secrets: inherit
@@ -221,24 +221,23 @@ jobs:
           TYCOON_CERT_SHA256: ${{ needs.generate-key.outputs.cert_sha256 }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            ./gradlew assembleRelease -PIS_PR_BUILD=true
+            ./gradlew assembleTwitchRelease assembleChunqiuRelease assembleNetmirrorRelease assembleRedditRelease assembleKickRelease -PIS_PR_BUILD=true
           else
-            ./gradlew assembleRelease
+            ./gradlew assembleTwitchRelease assembleChunqiuRelease assembleNetmirrorRelease assembleRedditRelease assembleKickRelease
           fi
 
       - name: Upload build artifact
-        if: ${{ github.event_name == 'pull_request' || (github.event_name != 'pull_request') || github.ref_type == 'tag' }}
         uses: actions/upload-artifact@v7
         with:
           name: manager-gradle
-          path: manager/app/build/outputs/apk/release/*.apk
+          path: manager/app/build/outputs/apk/*/release/*.apk
 
       - name: Upload mappings
         uses: actions/upload-artifact@v7
         if: ${{ ( github.event_name != 'pull_request') || github.ref_type == 'tag' }}
         with:
           name: "mappings"
-          path: "manager/app/build/outputs/mapping/release/"
+          path: "manager/app/build/outputs/mapping/*Release/"
 
   repack-manager:
     needs: [build-manager, build-ksud, generate-key]
@@ -290,13 +289,8 @@ jobs:
           name: ksud-riscv64-linux-android
           path: artifacts/ksud-riscv64-linux-android
 
-      - name: Place manager apk and ksud artifacts
+      - name: Place ksud artifacts
         run: |
-          mkdir -p manager/app/build/outputs/apk/release
-          APK=$(find artifacts/manager-gradle -type f -name "*.apk" | head -n 1)
-          test -n "$APK"
-          cp -f "$APK" manager/app/build/outputs/apk/release/
-
           mkdir -p target/aarch64-linux-android/release
           mkdir -p target/armv7-linux-androideabi/release
           mkdir -p target/x86_64-linux-android/release
@@ -339,28 +333,62 @@ jobs:
             echo "SIGN_KEY_PASSWORD=$PROD_KEY_PASSWORD" >> $GITHUB_ENV
           fi
 
-      - name: Repack and resign
-        if: ${{ github.event_name == 'pull_request' || (github.event_name != 'pull_request') || github.ref_type == 'tag' }}
+      - name: Repack and resign all 5 manager variants
         run: |
-          python3 repack_apk.py repack \
-            -b release \
-            -t release \
-            -a arm64-v8a \
-            -a armeabi-v7a \
-            -a x86_64 \
-            -a riscv64 \
-            -K "$SIGN_KEYSTORE_FILE" \
-            -A "$SIGN_KEY_ALIAS" \
-            -P "$SIGN_KEYSTORE_PASSWORD" \
-            -S "$SIGN_KEY_PASSWORD" \
-            --strip
+          echo "=== Downloaded Gradle APKs ==="
+          find artifacts/manager-gradle -type f -name "*.apk" | sort
+          mkdir -p manager/app/build/outputs/apk/release dist_final
+          repack_one() {
+            FLAVOR="$1"
+            OUTNAME="$2"
+            APK=$(find artifacts/manager-gradle -type f -path "*/${FLAVOR}/*" -name "*.apk" | head -n 1)
+            if [ -z "$APK" ]; then
+              APK=$(find artifacts/manager-gradle -type f -iname "*${FLAVOR}*.apk" | head -n 1)
+            fi
+            echo "Repacking flavor=$FLAVOR src=$APK -> $OUTNAME"
+            test -n "$APK"
+            rm -rf manager/app/build/outputs/apk/release/*.apk dist/*.apk
+            cp -f "$APK" manager/app/build/outputs/apk/release/
+            python3 repack_apk.py repack \
+              -b release \
+              -t release \
+              -a arm64-v8a \
+              -a armeabi-v7a \
+              -a x86_64 \
+              -a riscv64 \
+              -K "$SIGN_KEYSTORE_FILE" \
+              -A "$SIGN_KEY_ALIAS" \
+              -P "$SIGN_KEYSTORE_PASSWORD" \
+              -S "$SIGN_KEY_PASSWORD" \
+              --strip
+            OUT=$(find dist -type f -name "*.apk" | head -n 1)
+            test -n "$OUT"
+            mv -f "$OUT" "dist_final/$OUTNAME"
+          }
+          repack_one twitch "Twitch_Manager_v37.apk"
+          repack_one chunqiu "Chunqiu_Native_Check_Manager_v37.apk"
+          repack_one netmirror "NetMirror_Manager_v37.apk"
+          repack_one reddit "Reddit_Manager_v37.apk"
+          repack_one kick "Kick_Manager_v37.apk"
+          ls -lh dist_final/
 
-      - name: Upload build artifact
-        if: ${{ github.event_name == 'pull_request' || (github.event_name != 'pull_request') || github.ref_type == 'tag' }}
+      - name: Verify all 5 APK manifests
+        run: |
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$AAPT" ]; then
+            for f in dist_final/*.apk; do
+              echo "=== $f ==="
+              "$AAPT" dump badging "$f" | grep -E "^(package:|application-label:|launchable-activity:)"
+            done
+          else
+            echo "aapt not found on PATH; skipping badging dump"
+          fi
+
+      - name: Upload all 5 manager APKs
         uses: actions/upload-artifact@v7
         with:
-          name: manager
-          path: dist/*.apk
+          name: managers-all-5
+          path: dist_final/*.apk
 
       - name: Upload to telegram
         if: github.event_name != 'pull_request' && steps.need_upload.outputs.UPLOAD == 'true'

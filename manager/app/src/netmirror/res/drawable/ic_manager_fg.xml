@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer accent shield outline -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF4757"
+        android:strokeWidth="4.2"
+        android:pathData="M54,19 L80,29 L80,55 C80,71 68,83 54,89 C40,83 28,71 28,55 L28,29 Z" />
+    <!-- Subtle tinted inner shield -->
+    <path
+        android:fillColor="#FF4757"
+        android:fillAlpha="0.22"
+        android:pathData="M54,23 L76,32 L76,55 C76,68 65,79 54,84 C43,79 32,68 32,55 L32,32 Z" />
+    <!-- Distinguishable variant monogram -->
+    <path
+        android:fillColor="#FFD1D6"
+        android:pathData="M39,69 L39,39 L47,39 L61,58 L61,39 L69,39 L69,69 L61,69 L47,50 L47,69 Z" />
+    <!-- Corner "M" Manager badge pill -->
+    <path
+        android:fillColor="#FF4757"
+        android:pathData="M65,65 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" />
+    <path
+        android:fillColor="#220A0E"
+        android:pathData="M59,70 L59,60 L62,60 L65,65.5 L68,60 L71,60 L71,70 L68.5,70 L68.5,64.2 L65.9,68.8 L64.1,68.8 L61.5,64.2 L61.5,70 Z" />
+</vector>
