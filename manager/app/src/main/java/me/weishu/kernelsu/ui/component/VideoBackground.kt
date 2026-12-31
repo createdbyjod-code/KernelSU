@@ -91,8 +91,10 @@ fun VideoBackgroundContainer(
             scaleY = viewAspect / videoAspect
         }
 
+        // Extra 1.18x top-anchored crop pushes the bottom DEOXY watermark completely off-screen
+        val extraZoom = 1.18f
         val matrix = Matrix()
-        matrix.setScale(scaleX, scaleY, viewWidth / 2f, viewHeight / 2f)
+        matrix.setScale(scaleX * extraZoom, scaleY * extraZoom, viewWidth / 2f, 0f)
         view.setTransform(matrix)
     }
 

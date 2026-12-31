@@ -155,10 +155,11 @@ fun KeyGateScreen(
                     )
                 ),
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .height(225.dp)
                             .background(Color.Black),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -166,14 +167,13 @@ fun KeyGateScreen(
                             painter = painterResource(id = R.drawable.ty_working_banner),
                             contentDescription = stringResource(R.string.brand_name),
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(1f),
+                                .fillMaxSize(),
                             contentScale = ContentScale.Fit,
                         )
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(46.dp)
+                                .height(32.dp)
                                 .align(Alignment.BottomCenter)
                                 .background(
                                     Brush.verticalGradient(

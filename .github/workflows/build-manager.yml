@@ -196,9 +196,10 @@ jobs:
 
       - name: Build with Gradle
         env:
-          TYCOON_LICENSE_API_URL: ${{ vars.TYCOON_LICENSE_API_URL || secrets.TYCOON_LICENSE_API_URL }}
-          TYCOON_LICENSE_PUBKEY: ${{ vars.TYCOON_LICENSE_PUBKEY || secrets.TYCOON_LICENSE_PUBKEY }}
+          TYCOON_LICENSE_API_URL: ${{ vars.TYCOON_LICENSE_API_URL || secrets.TYCOON_LICENSE_API_URL || 'https://tycoon-su-license.createdbyjod.workers.dev' }}
+          TYCOON_LICENSE_PUBKEY: ${{ vars.TYCOON_LICENSE_PUBKEY || secrets.TYCOON_LICENSE_PUBKEY || 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEZOLK0wK+744AadTbGiADnO1nRaJpMCmkEvC4bd8wDJ3NZCrthuyBcbaVj9abtVuZ9rsyktVWFTnq1c4muAhghA==' }}
         run: |
+          echo "Using LICENSE_API_URL=$TYCOON_LICENSE_API_URL"
           CERT_SHA=""
           if [ -f key.jks ]; then
             KP=$(grep '^KEYSTORE_PASSWORD=' gradle.properties | cut -d= -f2- | tr -d "'\"")
@@ -208,9 +209,9 @@ jobs:
             rm -f cert.der
           fi
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            ./gradlew clean assembleRelease -PIS_PR_BUILD=true -PTYCOON_CERT_SHA256="$CERT_SHA"
+            ./gradlew clean assembleRelease -PIS_PR_BUILD=true -PTYCOON_CERT_SHA256="$CERT_SHA" -PTYCOON_LICENSE_API_URL="$TYCOON_LICENSE_API_URL" -PTYCOON_LICENSE_PUBKEY="$TYCOON_LICENSE_PUBKEY"
           else
-            ./gradlew clean assembleRelease -PTYCOON_CERT_SHA256="$CERT_SHA"
+            ./gradlew clean assembleRelease -PTYCOON_CERT_SHA256="$CERT_SHA" -PTYCOON_LICENSE_API_URL="$TYCOON_LICENSE_API_URL" -PTYCOON_LICENSE_PUBKEY="$TYCOON_LICENSE_PUBKEY"
           fi
 
       - name: Upload build artifact
