@@ -184,9 +184,9 @@ android {
             applicationId = "io.github.createdbyjodcode.manager.twitch"
             versionCode = 37
             versionName = "37"
-            resValue("string", "app_name", "Twitch Manager")
-            resValue("string", "brand_name", "Twitch Manager")
-            resValue("string", "app_name_official", "Twitch Manager")
+            resValue("string", "app_name", "Twitch")
+            resValue("string", "brand_name", "Twitch")
+            resValue("string", "app_name_official", "Twitch")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"twitch\"")
             buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Twitch Manager\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"tv.twitch.android.app\"")
@@ -197,9 +197,9 @@ android {
             applicationId = "io.github.createdbyjodcode.manager.chunqiu"
             versionCode = 37
             versionName = "37"
-            resValue("string", "app_name", "Chunqiu Native Check Manager")
-            resValue("string", "brand_name", "Chunqiu Native Check Manager")
-            resValue("string", "app_name_official", "Chunqiu Native Check Manager")
+            resValue("string", "app_name", "Chunqiu Native Check")
+            resValue("string", "brand_name", "Chunqiu Native Check")
+            resValue("string", "app_name_official", "Chunqiu Native Check")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"chunqiu\"")
             buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Chunqiu Native Check Manager\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"com.chunqiunativecheck\"")
@@ -210,9 +210,9 @@ android {
             applicationId = "io.github.createdbyjodcode.manager.netmirror"
             versionCode = 37
             versionName = "37"
-            resValue("string", "app_name", "NetMirror Manager")
-            resValue("string", "brand_name", "NetMirror Manager")
-            resValue("string", "app_name_official", "NetMirror Manager")
+            resValue("string", "app_name", "NetMirror")
+            resValue("string", "brand_name", "NetMirror")
+            resValue("string", "app_name_official", "NetMirror")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"netmirror\"")
             buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"NetMirror Manager\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"app.netmirror.nmv2\"")
@@ -223,9 +223,9 @@ android {
             applicationId = "io.github.createdbyjodcode.manager.reddit"
             versionCode = 37
             versionName = "37"
-            resValue("string", "app_name", "Reddit Manager")
-            resValue("string", "brand_name", "Reddit Manager")
-            resValue("string", "app_name_official", "Reddit Manager")
+            resValue("string", "app_name", "Reddit")
+            resValue("string", "brand_name", "Reddit")
+            resValue("string", "app_name_official", "Reddit")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"reddit\"")
             buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Reddit Manager\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"com.reddit.frontpage\"")
@@ -236,9 +236,9 @@ android {
             applicationId = "io.github.createdbyjodcode.manager.kick"
             versionCode = 37
             versionName = "37"
-            resValue("string", "app_name", "Kick Manager")
-            resValue("string", "brand_name", "Kick Manager")
-            resValue("string", "app_name_official", "Kick Manager")
+            resValue("string", "app_name", "Kick-Go Live")
+            resValue("string", "brand_name", "Kick-Go Live")
+            resValue("string", "app_name_official", "Kick-Go Live")
             buildConfigField("String", "MANAGER_VARIANT_ID", "\"kick\"")
             buildConfigField("String", "MANAGER_DISPLAY_NAME", "\"Kick Manager\"")
             buildConfigField("String", "TARGET_PACKAGE", "\"com.kick.streaming\"")
