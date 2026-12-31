@@ -244,7 +244,7 @@ fun TycoOnStorePager(
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
 
-    var playGameMode by remember { mutableStateOf(false) }
+    val playGameMode = true
     var score by remember { mutableIntStateOf(0) }
     var bestScore by remember { mutableIntStateOf(0) }
     var searchQuery by remember { mutableStateOf("") }
@@ -346,7 +346,7 @@ fun TycoOnStorePager(
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
         ) {
-            // Top Store Bar + Play/Browse Mode Toggle
+            // Dedicated Game tab: no Store toggle or app catalogue.
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -360,52 +360,32 @@ fun TycoOnStorePager(
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
+                    Icon(Icons.Rounded.Gamepad, contentDescription = null, tint = TyColors.AccentRose, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Icon(Icons.Rounded.Storefront, contentDescription = null, tint = TyColors.AccentRose, modifier = Modifier.size(20.dp))
-                            Text(
-                                text = "Store",
-                                color = TyColors.TextPrimary,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
                         Text(
-                            text = if (playGameMode) "Tap anywhere to flap · Score: $score · Best: $bestScore"
-                            else "${me.weishu.kernelsu.BuildConfig.MANAGER_DISPLAY_NAME} · Target: ${me.weishu.kernelsu.BuildConfig.TARGET_APP_NAME}",
-                            color = if (playGameMode) TyColors.AccentAmber else TyColors.TextSecondary,
+                            text = "Flappy Bird",
+                            color = TyColors.TextPrimary,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "Tap anywhere to flap · Score: $score · Best: $bestScore",
+                            color = TyColors.AccentAmber,
                             fontSize = 11.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Button(
-                        onClick = { playGameMode = !playGameMode },
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (playGameMode) TyColors.AccentGlow else Color(0xFFD93F87),
-                            contentColor = if (playGameMode) Color(0xFF0A0A14) else Color.White,
-                        ),
-                    ) {
-                        Icon(
-                            imageVector = if (playGameMode) Icons.Rounded.Storefront else Icons.Rounded.Gamepad,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(5.dp))
-                        Text(
-                            text = if (playGameMode) "Store" else "Play",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
                 }
             }
+            TyDevLinksRow(
+                onOpenUrl = { uriHandler.openUri(it) },
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            )
 
-            // Store Content hidden when playing Flappy Bird so player has the whole screen!
+            // Legacy catalogue is not displayed in the Game tab.
             AnimatedVisibility(visible = !playGameMode, modifier = Modifier.weight(1f)) {
                 LazyColumn(
                     modifier = Modifier
