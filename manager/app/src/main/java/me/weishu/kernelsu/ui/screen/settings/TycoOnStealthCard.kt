@@ -232,6 +232,12 @@ fun TycoOnStealthCard(modifier: Modifier = Modifier) {
                             if (ok) {
                                 refreshStatus()
                                 Toast.makeText(context, R.string.stealth_hidden_toast, Toast.LENGTH_LONG).show()
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    "Hide failed: root access, APK backup, or Volume Up daemon is unavailable.",
+                                    Toast.LENGTH_LONG
+                                ).show()
                             }
                         }
                     },

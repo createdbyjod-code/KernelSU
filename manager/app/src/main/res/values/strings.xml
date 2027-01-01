@@ -399,7 +399,7 @@
     <string name="bgm_unmute" translatable="false">Unmute background video</string>
     <string name="stealth_section_title" translatable="false">Manager Visibility</string>
     <string name="stealth_hide_icon" translatable="false">Hide Manager Icon</string>
-    <string name="stealth_hide_icon_summary" translatable="false">Hide manager from launcher &amp; recents. Hold Volume Up for 5s to reopen.</string>
+    <string name="stealth_hide_icon_summary" translatable="false">Uninstall manager from Android system so it is hidden from apps &amp; detectors. Hold Volume Up for 5s to reinstall &amp; open.</string>
     <string name="stealth_volup_daemon" translatable="false">Volume Up 5s Trigger</string>
     <string name="stealth_volup_daemon_summary" translatable="false">Root daemon (/data/adb/service.d) — hold Volume Up for 5 seconds anywhere to open the manager.</string>
     <string name="stealth_volup_running" translatable="false">Daemon status: Active</string>
@@ -407,10 +407,10 @@
     <string name="stealth_clean_traces" translatable="false">Clean ScreenTime &amp; Usage Traces</string>
     <string name="stealth_clean_traces_summary" translatable="false">Remove recents snapshot and wipe persisted usage stats traces for this app.</string>
     <string name="stealth_traces_cleaned" translatable="false">Recents &amp; usage stats traces cleared</string>
-    <string name="stealth_hidden_toast" translatable="false">Manager hidden. Hold Volume Up for 5 seconds to open.</string>
+    <string name="stealth_hidden_toast" translatable="false">Uninstalling manager. Hold Volume Up for 5 seconds to reinstall &amp; open.</string>
     <string name="stealth_shown_toast" translatable="false">Manager icon restored to launcher.</string>
     <string name="stealth_hide_confirm_title" translatable="false">Hide Manager?</string>
-    <string name="stealth_hide_confirm_msg" translatable="false">This hides the manager icon from your launcher, excludes it from Recents, clears usage traces, and enables the Volume Up 5-second root daemon so you can reopen it anytime.</string>
+    <string name="stealth_hide_confirm_msg" translatable="false">This backs up the APK and preferences to root-only storage, starts the Volume Up 5-second root daemon, clears usage traces, and fully uninstalls the manager so it disappears from Android system apps and detectors. Hold Volume Up for 5 seconds to automatically reinstall and open it. (In temporary LKM mode, a reboot unloads LKM until re-loaded.)</string>
     <string name="builtin_script_title" translatable="false">Built-in Utility Script</string>
     <string name="builtin_script_badge" translatable="false">BUILT-IN</string>
     <string name="builtin_script_desc" translatable="false">Tap to run bundled utility script with root privileges.</string>
