@@ -20,15 +20,67 @@
 static DEFINE_MUTEX(throne_tracker_mutex);
 
 uid_t ksu_manager_appid = KSU_INVALID_APPID;
+uid_t ksu_manager_appids[KSU_MAX_MANAGER_APPIDS] = { [0 ... KSU_MAX_MANAGER_APPIDS - 1] = KSU_INVALID_APPID };
+size_t ksu_manager_appid_count;
 
-void ksu_set_manager_appid(uid_t appid)
+void ksu_set_manager_appids(const uid_t *appids, size_t count)
 {
-    bool changed;
+    uid_t new_primary = KSU_INVALID_APPID;
+    uid_t normalized[KSU_MAX_MANAGER_APPIDS];
+    size_t new_count = 0;
+    bool changed = false;
+    size_t i, j;
+
+    if (appids) {
+        for (i = 0; i < count && new_count < KSU_MAX_MANAGER_APPIDS; i++) {
+            uid_t appid = appids[i];
+            bool dup = false;
+
+            if (appid == KSU_INVALID_APPID)
+                continue;
+            appid %= KSU_PER_USER_RANGE;
+            for (j = 0; j < new_count; j++) {
+                if (normalized[j] == appid) {
+                    dup = true;
+                    break;
+                }
+            }
+            if (!dup)
+                normalized[new_count++] = appid;
+        }
+    }
+
+    if (new_count > 0)
+        new_primary = normalized[0];
 
     mutex_lock(&ksu_uid_policy_mutex);
-    changed = ksu_manager_appid != appid;
+    if (ksu_manager_appid != new_primary || ksu_manager_appid_count != new_count) {
+        changed = true;
+    } else {
+        for (i = 0; i < new_count; i++) {
+            if (ksu_manager_appids[i] != normalized[i]) {
+                changed = true;
+                break;
+            }
+        }
+    }
+
     if (changed) {
-        WRITE_ONCE(ksu_manager_appid, appid);
+        if (new_count == 0) {
+            WRITE_ONCE(ksu_manager_appid, KSU_INVALID_APPID);
+            WRITE_ONCE(ksu_manager_appid_count, 0);
+            smp_wmb();
+            for (i = 0; i < KSU_MAX_MANAGER_APPIDS; i++)
+                WRITE_ONCE(ksu_manager_appids[i], KSU_INVALID_APPID);
+        } else {
+            for (i = 0; i < new_count; i++)
+                WRITE_ONCE(ksu_manager_appids[i], normalized[i]);
+            for (i = new_count; i < KSU_MAX_MANAGER_APPIDS; i++)
+                WRITE_ONCE(ksu_manager_appids[i], KSU_INVALID_APPID);
+            WRITE_ONCE(ksu_manager_appid_count, new_count);
+            smp_wmb();
+            WRITE_ONCE(ksu_manager_appid, new_primary);
+        }
         ksu_uid_policy_changed();
     }
     mutex_unlock(&ksu_uid_policy_mutex);
@@ -37,9 +89,16 @@ void ksu_set_manager_appid(uid_t appid)
         ksu_uid_policy_notify();
 }
 
-#define DATA_PATH_LEN 384 // 384 is enough for /data/app/<package>/base.apk
+void ksu_set_manager_appid(uid_t appid)
+{
+    if (appid == KSU_INVALID_APPID) {
+        ksu_set_manager_appids(NULL, 0);
+        return;
+    }
+    ksu_set_manager_appids(&appid, 1);
+}
 
-static char cached_manager_apk_path[DATA_PATH_LEN];
+#define DATA_PATH_LEN 384 // 384 is enough for /data/app/<package>/base.apk
 
 #define SYSTEM_PACKAGES_LIST_PATH "/data/system/packages.list"
 
@@ -48,6 +107,25 @@ struct uid_data {
     u32 uid;
     char package[KSU_MAX_PACKAGE_NAME];
 };
+
+struct manager_candidate {
+    uid_t uid;
+    char package[KSU_MAX_PACKAGE_NAME];
+};
+
+struct manager_cache_entry {
+    uid_t uid;
+    char package[KSU_MAX_PACKAGE_NAME];
+    char apk_path[DATA_PATH_LEN];
+};
+
+static struct manager_cache_entry verified_managers[KSU_MAX_MANAGER_APPIDS];
+static size_t verified_manager_count;
+static struct manager_candidate last_candidates[KSU_MAX_MANAGER_APPIDS];
+static size_t last_candidate_count;
+static bool last_candidates_truncated;
+static struct manager_cache_entry scan_verified[KSU_MAX_MANAGER_APPIDS];
+static struct manager_candidate cur_candidates[KSU_MAX_MANAGER_APPIDS];
 
 static bool is_manager_package(const char *pkg)
 {
@@ -77,18 +155,54 @@ static bool is_manager_package(const char *pkg)
     return false;
 }
 
-static void crown_manager(const char *apk, struct list_head *uid_data)
+static bool get_uid_for_package(const char *pkg, struct list_head *uid_data, uid_t *out_uid)
 {
-    struct list_head *list = (struct list_head *)uid_data;
     struct uid_data *np;
 
-    list_for_each_entry (np, list, list) {
-        if (is_manager_package(np->package)) {
-            pr_info("Crowning manager: uid=%d pkg=%s\n", np->uid, np->package);
-            ksu_set_manager_appid(np->uid);
-            break;
+    if (!pkg || !out_uid)
+        return false;
+    list_for_each_entry (np, uid_data, list) {
+        if (strncmp(np->package, pkg, KSU_MAX_PACKAGE_NAME) == 0) {
+            *out_uid = np->uid;
+            return true;
         }
     }
+    return false;
+}
+
+static void record_verified_manager(const char *apk_dir, const char *apk_path, struct list_head *uid_data,
+                                    struct manager_cache_entry *verified, size_t *verified_count)
+{
+    char pkg[KSU_MAX_PACKAGE_NAME];
+    uid_t uid;
+    size_t i;
+
+    if (get_pkg_from_apk_dir_path(pkg, apk_dir) < 0) {
+        pr_err("Failed to get package name from verified apk dir: %s\n", apk_dir);
+        return;
+    }
+    if (!get_uid_for_package(pkg, uid_data, &uid)) {
+        pr_warn("Verified manager pkg %s not found in packages.list\n", pkg);
+        return;
+    }
+
+    for (i = 0; i < *verified_count; i++) {
+        if (verified[i].uid == uid % KSU_PER_USER_RANGE &&
+            strncmp(verified[i].package, pkg, KSU_MAX_PACKAGE_NAME) == 0) {
+            return;
+        }
+    }
+
+    if (*verified_count >= KSU_MAX_MANAGER_APPIDS) {
+        pr_warn("Too many verified manager packages, skipping %s (uid=%u)\n", pkg, uid);
+        return;
+    }
+
+    verified[*verified_count].uid = uid % KSU_PER_USER_RANGE;
+    strscpy(verified[*verified_count].package, pkg, KSU_MAX_PACKAGE_NAME);
+    strscpy(verified[*verified_count].apk_path, apk_path, DATA_PATH_LEN);
+    (*verified_count)++;
+    pr_info("Verified manager: uid=%u pkg=%s path=%s\n", uid, pkg, apk_path);
 }
 
 struct data_path {
@@ -167,11 +281,10 @@ static FILLDIR_RETURN_TYPE my_actor(struct dir_context *ctx, const char *name, i
         return FILLDIR_ACTOR_CONTINUE;
     }
 
-    // now put this on candidate_path
+    // now put this on candidate_path (cache only after signature verification passes)
     if (d_type == DT_REG && namelen == 8 && !memcmp(name, "base.apk", 8)) {
         if (maybe_manager_apk_dir(my_ctx->parent_dir)) {
             snprintf(candidate_path, DATA_PATH_LEN, "%s/%.*s", my_ctx->parent_dir, namelen, name);
-            strcpy(cached_manager_apk_path, candidate_path);
         }
         // As soon as we met the base.apk, we can stop
         return FILLDIR_ACTOR_STOP;
@@ -180,9 +293,10 @@ static FILLDIR_RETURN_TYPE my_actor(struct dir_context *ctx, const char *name, i
     return FILLDIR_ACTOR_CONTINUE;
 }
 
-static void search_manager(const char *path, int depth, struct list_head *uid_data)
+static void search_manager(const char *path, int depth, struct list_head *uid_data,
+                           struct manager_cache_entry *verified, size_t *verified_count)
 {
-    int i, stop = 0;
+    int i;
     struct list_head data_path_list;
     INIT_LIST_HEAD(&data_path_list);
     unsigned long data_app_magic = 0;
@@ -197,12 +311,13 @@ static void search_manager(const char *path, int depth, struct list_head *uid_da
     char candidate_path[DATA_PATH_LEN];
     candidate_path[0] = 0;
 
+    *verified_count = 0;
+
     for (i = depth; i >= 0; i--) {
         struct data_path *pos, *n;
 
         list_for_each_entry_safe (pos, n, &data_path_list, list) {
-            if (stop)
-                goto skip_iterate;
+            candidate_path[0] = 0;
             struct my_dir_context ctx = { .ctx.actor = my_actor,
                                           .data_path_list = &data_path_list,
                                           .parent_dir = pos->dirpath,
@@ -238,17 +353,14 @@ static void search_manager(const char *path, int depth, struct list_head *uid_da
             if (!candidate_path[0])
                 goto skip_iterate;
 
-            // As soon as we get the manager apk path, we can stop
-            stop = 1;
-
             bool is_manager = is_manager_apk(candidate_path);
             pr_info("Found manager base.apk at path: %s, is_manager: %d\n", candidate_path, is_manager);
 
-            // Only crown if signature verification pass
+            // Only record and crown if v2 APK signature verification passes
             if (unlikely(!is_manager))
                 goto skip_iterate;
 
-            crown_manager(candidate_path, uid_data);
+            record_verified_manager(pos->dirpath, candidate_path, uid_data, verified, verified_count);
 
         skip_iterate:
             list_del(&pos->list);
@@ -340,56 +452,93 @@ void track_throne(bool prune_only)
     if (prune_only)
         goto prune;
 
-    // first, check if manager_uid exist!
-    uid_t manager_package_uid = KSU_INVALID_APPID;
-    bool need_rescan = false;
+    // collect all installed packages matching the allowed manager package list
+    size_t cur_count = 0;
+    bool cur_truncated = false;
     list_for_each_entry (np, &uid_list, list) {
-        if (is_manager_package(np->package)) {
-            manager_package_uid = np->uid;
+        if (!is_manager_package(np->package))
+            continue;
+        if (cur_count >= KSU_MAX_MANAGER_APPIDS) {
+            cur_truncated = true;
             break;
         }
+        cur_candidates[cur_count].uid = np->uid % KSU_PER_USER_RANGE;
+        strscpy(cur_candidates[cur_count].package, np->package, KSU_MAX_PACKAGE_NAME);
+        cur_count++;
     }
 
-    if (manager_package_uid == KSU_INVALID_APPID) {
-        cached_manager_apk_path[0] = 0;
+    if (cur_count == 0) {
+        verified_manager_count = 0;
+        last_candidate_count = 0;
+        last_candidates_truncated = false;
         if (ksu_is_manager_appid_valid()) {
             pr_info("manager is uninstalled, invalidate it!\n");
             ksu_invalidate_manager_uid();
-            goto prune;
         }
-    } else {
-        if (!ksu_is_manager_appid_valid()) {
-            need_rescan = true;
-        } else if (unlikely(np->uid != ksu_get_manager_appid())) {
-            // this should not happen in normal android system
-            pr_info("manager uid changed, invalidate it!\n");
-            cached_manager_apk_path[0] = 0;
-            ksu_invalidate_manager_uid();
-            need_rescan = true;
-        } else {
-            // uid unchanged, skip
-            pr_info("manager uid unchanged, skip search!\n");
+        goto prune;
+    }
+
+    bool candidates_same = !cur_truncated && !last_candidates_truncated && cur_count == last_candidate_count;
+    size_t i, j;
+    if (candidates_same) {
+        for (i = 0; i < cur_count; i++) {
+            bool matched = false;
+            for (j = 0; j < last_candidate_count; j++) {
+                if (cur_candidates[i].uid == last_candidates[j].uid &&
+                    strncmp(cur_candidates[i].package, last_candidates[j].package, KSU_MAX_PACKAGE_NAME) == 0) {
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched) {
+                candidates_same = false;
+                break;
+            }
         }
     }
 
-    if (need_rescan) {
-        // If the apk path still exists, the verification result won't be changed
-        if (cached_manager_apk_path[0]) {
+    bool need_rescan = !candidates_same;
+    if (!need_rescan) {
+        // verify every cached verified manager APK still exists on disk
+        for (i = 0; i < verified_manager_count; i++) {
             struct path p;
-            int ret = kern_path(cached_manager_apk_path, 0, &p);
+            int ret = kern_path(verified_managers[i].apk_path, 0, &p);
             if (ret == 0) {
-                // skip search
-                pr_info("manager apk path unchanged, skip search!\n");
                 path_put(&p);
-                goto prune;
-            } else if (ret != -ENOENT) {
-                pr_err("stat cached manager path failed: %d (path=%s)\n", ret, cached_manager_apk_path);
+            } else {
+                if (ret != -ENOENT)
+                    pr_err("stat cached manager path failed: %d (path=%s)\n", ret, verified_managers[i].apk_path);
+                need_rescan = true;
+                break;
             }
         }
-        pr_info("Searching manager " KSU_PACKAGE_NAME "...\n");
-        search_manager("/data/app", 2, &uid_list);
-        pr_info("Search manager finished\n");
     }
+
+    if (!need_rescan) {
+        pr_info("manager candidates and verified apk paths unchanged, skip search!\n");
+        goto prune;
+    }
+
+    size_t scan_count = 0;
+    pr_info("Searching managers (default " KSU_PACKAGE_NAME ")...\n");
+    search_manager("/data/app", 2, &uid_list, scan_verified, &scan_count);
+    pr_info("Search manager finished: %zu verified\n", scan_count);
+
+    verified_manager_count = scan_count;
+    for (i = 0; i < scan_count; i++)
+        verified_managers[i] = scan_verified[i];
+
+    last_candidate_count = cur_count;
+    last_candidates_truncated = cur_truncated;
+    for (i = 0; i < cur_count; i++)
+        last_candidates[i] = cur_candidates[i];
+
+    uid_t found_appids[KSU_MAX_MANAGER_APPIDS];
+    for (i = 0; i < scan_count; i++) {
+        found_appids[i] = scan_verified[i].uid;
+        pr_info("Crowning manager: uid=%u pkg=%s\n", scan_verified[i].uid, scan_verified[i].package);
+    }
+    ksu_set_manager_appids(found_appids, scan_count);
 
 prune:
     // then prune the allowlist

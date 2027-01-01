@@ -124,7 +124,7 @@ static bool uid_policy_allow_su(uid_t uid, const struct app_profile *profile)
 
 static bool uid_policy_should_umount(uid_t uid, const struct app_profile *profile)
 {
-    if (likely(ksu_is_manager_appid_valid()) && unlikely(ksu_get_manager_appid() == uid % PER_USER_RANGE)) {
+    if (unlikely(is_uid_manager(uid))) {
         // we should not umount on manager!
         return false;
     }
@@ -352,7 +352,7 @@ bool __ksu_is_allow_uid_for_current(uid_t uid)
 
 bool ksu_uid_should_umount(uid_t uid)
 {
-    if (likely(ksu_is_manager_appid_valid()) && unlikely(ksu_get_manager_appid() == uid % PER_USER_RANGE)) {
+    if (unlikely(is_uid_manager(uid))) {
         // we should not umount on manager!
         return false;
     }

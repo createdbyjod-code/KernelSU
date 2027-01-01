@@ -2,10 +2,13 @@
 #define __KSU_H_MANAGER_IDENTITY
 
 #include <linux/cred.h>
+#include <linux/stddef.h>
 #include <linux/types.h>
+#include <asm/barrier.h>
 
 #define KSU_INVALID_APPID -1
 #define KSU_PER_USER_RANGE 100000
+#define KSU_MAX_MANAGER_APPIDS 16
 
 #ifdef CONFIG_KSU_DISABLE_MANAGER
 static inline bool ksu_is_manager_appid_valid()
@@ -33,25 +36,54 @@ static inline void ksu_set_manager_appid(uid_t appid)
     (void)appid;
 }
 
+static inline void ksu_set_manager_appids(const uid_t *appids, size_t count)
+{
+    (void)appids;
+    (void)count;
+}
+
 static inline void ksu_invalidate_manager_uid()
 {
 }
 #else
 extern uid_t ksu_manager_appid; // DO NOT DIRECT USE
+extern uid_t ksu_manager_appids[KSU_MAX_MANAGER_APPIDS]; // DO NOT DIRECT USE
+extern size_t ksu_manager_appid_count; // DO NOT DIRECT USE
 
 static inline bool ksu_is_manager_appid_valid()
 {
     return READ_ONCE(ksu_manager_appid) != KSU_INVALID_APPID;
 }
 
-static inline bool is_manager()
-{
-    return unlikely(READ_ONCE(ksu_manager_appid) == current_uid().val % KSU_PER_USER_RANGE);
-}
-
 static inline bool is_uid_manager(uid_t uid)
 {
-    return unlikely(READ_ONCE(ksu_manager_appid) == uid % KSU_PER_USER_RANGE);
+    uid_t primary = READ_ONCE(ksu_manager_appid);
+    uid_t appid;
+    size_t count;
+    size_t i;
+
+    if (likely(primary == KSU_INVALID_APPID))
+        return false;
+
+    appid = uid % KSU_PER_USER_RANGE;
+    if (unlikely(primary == appid))
+        return true;
+
+    smp_rmb();
+    count = READ_ONCE(ksu_manager_appid_count);
+    if (count > KSU_MAX_MANAGER_APPIDS)
+        count = KSU_MAX_MANAGER_APPIDS;
+
+    for (i = 0; i < count; i++) {
+        if (unlikely(READ_ONCE(ksu_manager_appids[i]) == appid))
+            return true;
+    }
+    return false;
+}
+
+static inline bool is_manager()
+{
+    return is_uid_manager(current_uid().val);
 }
 
 static inline uid_t ksu_get_manager_appid()
@@ -60,6 +92,7 @@ static inline uid_t ksu_get_manager_appid()
 }
 
 void ksu_set_manager_appid(uid_t appid);
+void ksu_set_manager_appids(const uid_t *appids, size_t count);
 
 static inline void ksu_invalidate_manager_uid()
 {

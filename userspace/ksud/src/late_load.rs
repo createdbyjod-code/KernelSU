@@ -143,12 +143,31 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
     let _ = Command::new("am")
         .args(["force-stop", package_name])
         .status();
-    let _ = Command::new("am")
+    let default_component = format!("{package_name}/me.weishu.kernelsu.MainActivityKowsu");
+    let launch_component = Command::new("cmd")
         .args([
-            "start",
-            "-n",
-            &format!("{package_name}/me.weishu.kernelsu.ui.MainActivity"),
+            "package",
+            "resolve-activity",
+            "--brief",
+            "-c",
+            "android.intent.category.LAUNCHER",
+            package_name,
         ])
+        .output()
+        .ok()
+        .filter(|out| out.status.success())
+        .and_then(|out| {
+            let stdout = String::from_utf8_lossy(&out.stdout);
+            stdout
+                .lines()
+                .rev()
+                .map(str::trim)
+                .find(|line| line.contains('/'))
+                .map(str::to_owned)
+        })
+        .unwrap_or(default_component);
+    let _ = Command::new("am")
+        .args(["start", "-n", &launch_component])
         .status();
 
     Ok(())
