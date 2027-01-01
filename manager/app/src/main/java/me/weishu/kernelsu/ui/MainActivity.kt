@@ -111,7 +111,7 @@ import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoDetailScreen
 import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoScreen
 import me.weishu.kernelsu.ui.screen.scriptrun.ScriptRunScreen
 import me.weishu.kernelsu.ui.screen.settings.SettingPager
-import me.weishu.kernelsu.ui.screen.store.TycoOnStorePager
+import me.weishu.kernelsu.ui.screen.tools.TycoOnToolsPager
 import me.weishu.kernelsu.ui.screen.sulog.SulogScreen
 import me.weishu.kernelsu.ui.screen.superuser.SuperUserPager
 import me.weishu.kernelsu.ui.screen.template.AppProfileTemplateScreen
@@ -726,7 +726,7 @@ fun MainPage(
         0 -> HomePager(navigator, bottomInnerPadding, isCurrentPage)
         1 -> SuperUserPager(navigator, bottomInnerPadding, isCurrentPage)
         2 -> ModulePager(bottomInnerPadding, isCurrentPage, moduleViewModel)
-        3 -> TycoOnStorePager(bottomInnerPadding, isCurrentPage)
+        3 -> TycoOnToolsPager(bottomInnerPadding, isCurrentPage)
         4 -> FilesPager(bottomInnerPadding)
         5 -> SettingPager(navigator, bottomInnerPadding, isCurrentPage)
     }

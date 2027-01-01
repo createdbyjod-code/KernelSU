@@ -47,9 +47,11 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.NoteAdd
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Splitscreen
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -82,12 +84,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.ui.screen.home.TyColors
 import me.weishu.kernelsu.ui.util.getRootShell
+import me.weishu.kernelsu.ui.util.withNewRootShell
 
 private data class RootFileEntry(
     val name: String,
@@ -130,6 +134,8 @@ private fun isTextLike(name: String): Boolean {
         ".js", ".css", ".html", ".service", ".rules", ".list", ".bak"
     ).any { lower.endsWith(it) } || !lower.contains(".")
 }
+
+private fun isShellScript(name: String): Boolean = name.lowercase().endsWith(".sh")
 
 private object RootFsOps {
     suspend fun listDir(dirPath: String): Result<List<RootFileEntry>> = withContext(Dispatchers.IO) {
@@ -220,6 +226,12 @@ fun FilesPager(
     var deleteTarget by remember { mutableStateOf<RootFileEntry?>(null) }
     var createMode by remember { mutableStateOf<String?>(null) } // "file" | "dir"
 
+    // Script execution console dialog state
+    var execTitle by remember { mutableStateOf<String?>(null) }
+    var execOutput by remember { mutableStateOf("") }
+    var execRunning by remember { mutableStateOf(false) }
+    var execExitCode by remember { mutableStateOf<Int?>(null) }
+
     fun refreshBoth() {
         leftRefreshTick++
         rightRefreshTick++
@@ -254,6 +266,66 @@ fun FilesPager(
             val res = RootFsOps.readFile(entry.fullPath)
             editorContent = res.getOrElse { "[Error] ${it.message}" }
             editorLoading = false
+        }
+    }
+
+    fun runShellScript(entry: RootFileEntry, moveToTmp: Boolean) {
+        val targetPath = if (moveToTmp) joinPath("/data/local/tmp", entry.name) else entry.fullPath
+        execTitle = if (moveToTmp) "${entry.name} → /data/local/tmp" else entry.name
+        execOutput = if (moveToTmp) "$ moving to $targetPath & executing...\n" else "$ sh $targetPath\n"
+        execExitCode = null
+        execRunning = true
+
+        scope.launch(Dispatchers.IO) {
+            val sb = StringBuilder(execOutput)
+            val stdoutCb = object : CallbackList<String?>() {
+                override fun onAddElement(s: String?) {
+                    if (s != null) {
+                        sb.append(s).append('\n')
+                        val snap = sb.toString()
+                        scope.launch(Dispatchers.Main) { execOutput = snap }
+                    }
+                }
+            }
+            val stderrCb = object : CallbackList<String?>() {
+                override fun onAddElement(s: String?) {
+                    if (s != null) {
+                        sb.append("[err] ").append(s).append('\n')
+                        val snap = sb.toString()
+                        scope.launch(Dispatchers.Main) { execOutput = snap }
+                    }
+                }
+            }
+            val code = runCatching {
+                val qSrc = entry.fullPath.shQuote()
+                val qDst = targetPath.shQuote()
+                val cmd = if (moveToTmp) {
+                    """
+                    mkdir -p /data/local/tmp
+                    mv -f $qSrc $qDst || { cp -f $qSrc $qDst && rm -f $qSrc; }
+                    chmod 755 $qDst
+                    cd /data/local/tmp && /system/bin/sh $qDst
+                    """.trimIndent()
+                } else {
+                    """
+                    cd ${parentOf(targetPath).shQuote()} 2>/dev/null || true
+                    /system/bin/sh $qDst
+                    """.trimIndent()
+                }
+                withNewRootShell(true) {
+                    newJob().add(cmd).to(stdoutCb, stderrCb).exec().code
+                }
+            }.getOrElse { t ->
+                sb.append("\n[error] ${t.message ?: t::class.java.simpleName}\n")
+                -1
+            }
+            val finalOut = sb.toString()
+            withContext(Dispatchers.Main) {
+                execOutput = finalOut
+                execExitCode = code
+                execRunning = false
+                refreshBoth()
+            }
         }
     }
 
@@ -333,6 +405,8 @@ fun FilesPager(
                 onChmod = { chmodTarget = it },
                 onDelete = { deleteTarget = it },
                 onEditFile = ::openEditor,
+                onExecute = { runShellScript(it, moveToTmp = false) },
+                onMoveTmpExecute = { runShellScript(it, moveToTmp = true) },
             )
             FilePane(
                 modifier = Modifier.weight(1f),
@@ -349,6 +423,8 @@ fun FilesPager(
                 onChmod = { chmodTarget = it },
                 onDelete = { deleteTarget = it },
                 onEditFile = ::openEditor,
+                onExecute = { runShellScript(it, moveToTmp = false) },
+                onMoveTmpExecute = { runShellScript(it, moveToTmp = true) },
             )
         } else {
             val isLeft = activePane == 0
@@ -367,6 +443,8 @@ fun FilesPager(
                 onChmod = { chmodTarget = it },
                 onDelete = { deleteTarget = it },
                 onEditFile = ::openEditor,
+                onExecute = { runShellScript(it, moveToTmp = false) },
+                onMoveTmpExecute = { runShellScript(it, moveToTmp = true) },
             )
         }
     }
@@ -608,6 +686,78 @@ fun FilesPager(
             },
         )
     }
+
+    // Script Execution Console Dialog
+    execTitle?.let { title ->
+        val scrollState = rememberScrollState()
+        LaunchedEffect(execOutput) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+        AlertDialog(
+            onDismissRequest = { if (!execRunning) execTitle = null },
+            containerColor = Color(0xF50B0E14),
+            titleContentColor = TyColors.TextPrimary,
+            textContentColor = TyColors.TextSecondary,
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Rounded.Terminal, contentDescription = null, tint = TyColors.AccentGreen, modifier = Modifier.size(18.dp))
+                    Column {
+                        Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            text = when {
+                                execRunning -> "Running as root…"
+                                execExitCode != null -> "Finished (exit code $execExitCode)"
+                                else -> "Ready"
+                            },
+                            fontSize = 11.sp,
+                            color = when {
+                                execRunning -> TyColors.AccentAmber
+                                execExitCode == 0 -> TyColors.AccentGreen
+                                else -> TyColors.AccentRed
+                            },
+                        )
+                    }
+                }
+            },
+            text = {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 180.dp, max = 360.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFF05070A),
+                    border = BorderStroke(1.dp, TyColors.GlassBorder),
+                ) {
+                    Text(
+                        text = execOutput.ifEmpty { "Waiting for output…" },
+                        color = Color(0xFFB5FFA0),
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp,
+                        modifier = Modifier
+                            .padding(10.dp)
+                            .verticalScroll(scrollState),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText("Script Output", execOutput))
+                        toast("Output copied")
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1F2937), contentColor = Color.White),
+                ) { Text("Copy") }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { if (!execRunning) execTitle = null },
+                    enabled = !execRunning,
+                ) { Text(if (execRunning) "Running…" else "Close", color = TyColors.TextSecondary) }
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -627,6 +777,8 @@ private fun FilePane(
     onChmod: (RootFileEntry) -> Unit,
     onDelete: (RootFileEntry) -> Unit,
     onEditFile: (RootFileEntry) -> Unit,
+    onExecute: (RootFileEntry) -> Unit,
+    onMoveTmpExecute: (RootFileEntry) -> Unit,
 ) {
     val context = LocalContext.current
     var entries by remember { mutableStateOf<List<RootFileEntry>>(emptyList()) }
@@ -702,6 +854,7 @@ private fun FilePane(
                     "/" to "/",
                     "adb" to "/data/adb",
                     "modules" to "/data/adb/modules",
+                    "tmp" to "/data/local/tmp",
                     "data" to "/data",
                     "sdcard" to "/storage/emulated/0",
                     "Download" to "/storage/emulated/0/Download",
@@ -826,6 +979,18 @@ private fun FilePane(
                                     onDismissRequest = { menuExpanded = false },
                                     modifier = Modifier.background(Color(0xFF141425)),
                                 ) {
+                                    if (!entry.isDir && isShellScript(entry.name)) {
+                                        DropdownMenuItem(
+                                            text = { Text("Execute (.sh)", color = TyColors.AccentGreen, fontSize = 12.sp) },
+                                            leadingIcon = { Icon(Icons.Rounded.PlayArrow, null, tint = TyColors.AccentGreen) },
+                                            onClick = { menuExpanded = false; onExecute(entry) },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Move to /data/local/tmp & Run", color = TyColors.AccentAmber, fontSize = 12.sp) },
+                                            leadingIcon = { Icon(Icons.Rounded.Terminal, null, tint = TyColors.AccentAmber) },
+                                            onClick = { menuExpanded = false; onMoveTmpExecute(entry) },
+                                        )
+                                    }
                                     DropdownMenuItem(
                                         text = { Text("Copy/Replace → $otherDir", color = TyColors.TextPrimary, fontSize = 12.sp) },
                                         leadingIcon = { Icon(Icons.Rounded.ContentCopy, null, tint = TyColors.AccentGlow) },

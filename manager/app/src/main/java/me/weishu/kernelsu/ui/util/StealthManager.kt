@@ -25,6 +25,7 @@ object StealthManager {
     private const val LAUNCHER_ALIAS_CLASS = "me.weishu.kernelsu.MainActivityKowsu"
     private const val SERVICE_D_SCRIPT = "/data/adb/service.d/tycoon_volup.sh"
     private const val PID_FILE = "/data/adb/tycoon_volup.pid"
+    private const val LOG_FILE = "/data/adb/ksu/log/tycoon_volup.log"
     private const val BACKUP_DIR = "/data/adb/ksu/.stealth_apk"
 
     private fun String.sq(): String = "'" + replace("'", "'\\''") + "'"
@@ -40,42 +41,82 @@ export PATH="/data/adb/ksu/bin:/system/bin:/system/xbin:/sbin:${'$'}PATH"
 PKG="$packageName"
 LAUNCHER_ACT="$LAUNCHER_ALIAS_CLASS"
 PID_FILE="$PID_FILE"
+LOG_FILE="$LOG_FILE"
 BACKUP_APK="${backupApkPath(packageName)}"
 BACKUP_PREFS="${backupPrefsPath(packageName)}"
+TMP_APK="/data/local/tmp/.ty_reinstall.apk"
 FLAG_FILE="/dev/.tycoon_volup_down"
 TIMER_PID_FILE="/dev/.tycoon_volup_timer"
 BUSY_FILE="/dev/.tycoon_volup_busy"
+
+mkdir -p /data/adb/ksu/log 2>/dev/null || true
+log() {
+    echo "${'$'}(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null) ${'$'}*" >> "${'$'}LOG_FILE" 2>/dev/null || true
+    chmod 600 "${'$'}LOG_FILE" 2>/dev/null || true
+}
+
+# Escape app cgroup so pm uninstall does NOT kill this daemon via cgroup.kill
+move_to_root_cgroup() {
+    for cg in /acct/cgroup.procs /dev/cg2_bpf/cgroup.procs /sys/fs/cgroup/cgroup.procs /dev/cpuctl/cgroup.procs /dev/stune/cgroup.procs; do
+        [ -w "${'$'}cg" ] && echo "${'$'}${'$'}" > "${'$'}cg" 2>/dev/null || true
+    done
+}
+move_to_root_cgroup
 
 # Ensure single instance
 if [ -f "${'$'}PID_FILE" ]; then
     OLD_PID="${'$'}(cat "${'$'}PID_FILE" 2>/dev/null)"
     if [ -n "${'$'}OLD_PID" ] && [ "${'$'}OLD_PID" != "${'$'}${'$'}" ] && kill -0 "${'$'}OLD_PID" 2>/dev/null; then
-        kill "${'$'}OLD_PID" 2>/dev/null
+        kill "${'$'}OLD_PID" 2>/dev/null || true
+        sleep 0.2
     fi
 fi
 echo "${'$'}${'$'}" > "${'$'}PID_FILE"
+rm -f "${'$'}FLAG_FILE" "${'$'}TIMER_PID_FILE" "${'$'}BUSY_FILE"
+log "daemon started pid=${'$'}${'$'} pkg=${'$'}PKG"
 
 cancel_timer() {
     rm -f "${'$'}FLAG_FILE"
     if [ -f "${'$'}TIMER_PID_FILE" ]; then
         TP="${'$'}(cat "${'$'}TIMER_PID_FILE" 2>/dev/null)"
-        [ -n "${'$'}TP" ] && kill "${'$'}TP" 2>/dev/null
+        [ -n "${'$'}TP" ] && kill "${'$'}TP" 2>/dev/null || true
         rm -f "${'$'}TIMER_PID_FILE"
     fi
 }
 
 reinstall_and_launch_manager() {
     if [ -f "${'$'}BUSY_FILE" ]; then
+        log "busy lock present, skipping"
         return 0
     fi
     touch "${'$'}BUSY_FILE"
-    cmd vibrator vibrate 80 2>/dev/null || echo 80 > /sys/class/timed_output/vibrator/enable 2>/dev/null
+    log "volup 5s triggered for ${'$'}PKG"
+    cmd vibrator vibrate 80 2>/dev/null || echo 80 > /sys/class/timed_output/vibrator/enable 2>/dev/null || true
 
     if ! pm path "${'$'}PKG" >/dev/null 2>&1; then
         if [ -f "${'$'}BACKUP_APK" ]; then
             APK_SIZE="${'$'}(wc -c < "${'$'}BACKUP_APK" 2>/dev/null | tr -d ' ')"
             if [ -n "${'$'}APK_SIZE" ] && [ "${'$'}APK_SIZE" -gt 0 ] 2>/dev/null; then
-                if ! pm install -r -S "${'$'}APK_SIZE" < "${'$'}BACKUP_APK" >/dev/null 2>&1; then
+                rm -f "${'$'}TMP_APK"
+                cp -f "${'$'}BACKUP_APK" "${'$'}TMP_APK" 2>/dev/null
+                chmod 644 "${'$'}TMP_APK" 2>/dev/null
+                INST_OK=0
+                OUT="${'$'}(cmd package install -r "${'$'}TMP_APK" 2>&1)"
+                log "cmd package install rc=${'$'}? out=${'$'}OUT"
+                case "${'$'}OUT" in *Success*) INST_OK=1 ;; esac
+                if [ "${'$'}INST_OK" = "0" ]; then
+                    OUT="${'$'}(pm install -r "${'$'}TMP_APK" 2>&1)"
+                    log "pm install rc=${'$'}? out=${'$'}OUT"
+                    case "${'$'}OUT" in *Success*) INST_OK=1 ;; esac
+                fi
+                if [ "${'$'}INST_OK" = "0" ]; then
+                    OUT="${'$'}(pm install -r -S "${'$'}APK_SIZE" < "${'$'}BACKUP_APK" 2>&1)"
+                    log "pm install stdin rc=${'$'}? out=${'$'}OUT"
+                    case "${'$'}OUT" in *Success*) INST_OK=1 ;; esac
+                fi
+                rm -f "${'$'}TMP_APK"
+                if [ "${'$'}INST_OK" != "1" ]; then
+                    log "reinstall FAILED"
                     rm -f "${'$'}BUSY_FILE"
                     return 1
                 fi
@@ -87,13 +128,16 @@ reinstall_and_launch_manager() {
                         tar -xzf "${'$'}BACKUP_PREFS" -C "/data/data/${'$'}PKG" >/dev/null 2>&1 || true
                         chown -R "${'$'}NEW_UID:${'$'}NEW_UID" "/data/data/${'$'}PKG/shared_prefs" 2>/dev/null || true
                         restorecon -R "/data/data/${'$'}PKG/shared_prefs" 2>/dev/null || true
+                        log "prefs restored for uid=${'$'}NEW_UID"
                     fi
                 fi
             else
+                log "backup apk empty/unreadable"
                 rm -f "${'$'}BUSY_FILE"
                 return 1
             fi
         else
+            log "backup apk missing at ${'$'}BACKUP_APK"
             rm -f "${'$'}BUSY_FILE"
             return 1
         fi
@@ -104,21 +148,26 @@ reinstall_and_launch_manager() {
     if [ -z "${'$'}LAUNCH_CMP" ]; then
         LAUNCH_CMP="${'$'}PKG/${'$'}LAUNCHER_ACT"
     fi
-    am start --user 0 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10000000 -n "${'$'}LAUNCH_CMP" >/dev/null 2>&1
+    OUT="${'$'}(am start --user 0 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10000000 -n "${'$'}LAUNCH_CMP" 2>&1)"
+    log "am start ${'$'}LAUNCH_CMP rc=${'$'}? out=${'$'}OUT"
     rm -f "${'$'}BUSY_FILE"
 }
 
-trap 'cancel_timer; rm -f "${'$'}PID_FILE" "${'$'}BUSY_FILE"; exit 0' INT TERM EXIT
+trap 'cancel_timer; rm -f "${'$'}PID_FILE" "${'$'}BUSY_FILE" "${'$'}TMP_APK"; exit 0' INT TERM EXIT
 
-# Wait until Android input subsystem is ready after boot
+# Wait until input subsystem is ready after boot
 while [ ! -d /dev/input ]; do
     sleep 2
 done
+while [ "${'$'}(getprop sys.boot_completed 2>/dev/null)" != "1" ]; do
+    sleep 2
+done
 
-# Monitor KEY_VOLUMEUP across all input devices
+# Monitor KEY_VOLUMEUP (named and raw code 0073 = 115) across all input devices
 getevent -l 2>/dev/null | while IFS= read -r line; do
+    line="${'$'}(printf '%s' "${'$'}line" | tr -d '\r')"
     case "${'$'}line" in
-        *KEY_VOLUMEUP*DOWN*)
+        *KEY_VOLUMEUP*DOWN*|*0001*0073*00000001*)
             if [ ! -f "${'$'}FLAG_FILE" ]; then
                 touch "${'$'}FLAG_FILE"
                 (
@@ -131,7 +180,7 @@ getevent -l 2>/dev/null | while IFS= read -r line; do
                 echo "${'$'}!" > "${'$'}TIMER_PID_FILE"
             fi
             ;;
-        *KEY_VOLUMEUP*UP*)
+        *KEY_VOLUMEUP*UP*|*0001*0073*00000000*)
             cancel_timer
             ;;
     esac
@@ -214,20 +263,16 @@ done
                 return@withContext ok
             }
 
-            // Refuse to uninstall if root is not available
             if (!rootAvailable()) {
                 return@withContext false
             }
 
-            // Clear KEY_HIDDEN before backing up shared_prefs so reinstall opens cleanly
             prefs.edit().putBoolean(KEY_HIDDEN, false).commit()
 
-            // 1. Back up the APK (+ shared_prefs) to root-only storage and verify integrity
             if (!backupManagerPackage(context)) {
                 return@withContext false
             }
 
-            // 2. Install & start the detached Volume Up 5s auto-reinstall daemon and confirm it's alive
             if (!setVolUpDaemonEnabled(context, true)) {
                 return@withContext false
             }
@@ -241,9 +286,12 @@ done
                 }
             }
 
-            // 3. Fully uninstall the package (no -k) from a detached root shell and wipe traces
+            // Escape app cgroups before calling pm uninstall so cleanup completes reliably
             val uninstallScript = """#!/system/bin/sh
 export PATH="/data/adb/ksu/bin:/system/bin:/system/xbin:/sbin:${'$'}PATH"
+for cg in /acct/cgroup.procs /dev/cg2_bpf/cgroup.procs /sys/fs/cgroup/cgroup.procs /dev/cpuctl/cgroup.procs /dev/stune/cgroup.procs; do
+    [ -w "${'$'}cg" ] && echo "${'$'}${'$'}" > "${'$'}cg" 2>/dev/null || true
+done
 PKG="$pkg"
 sleep 1
 pm uninstall "${'$'}PKG" >/dev/null 2>&1
@@ -262,9 +310,9 @@ rm -f /dev/.tycoon_uninstall.sh
                 echo '$encodedUninstall' | base64 -d > /dev/.tycoon_uninstall.sh
                 chmod 700 /dev/.tycoon_uninstall.sh
                 if command -v setsid >/dev/null 2>&1; then
-                    setsid sh /dev/.tycoon_uninstall.sh >/dev/null 2>&1 </dev/null &
+                    setsid /system/bin/sh /dev/.tycoon_uninstall.sh >/dev/null 2>&1 </dev/null &
                 else
-                    nohup sh /dev/.tycoon_uninstall.sh >/dev/null 2>&1 </dev/null &
+                    nohup /system/bin/sh /dev/.tycoon_uninstall.sh >/dev/null 2>&1 </dev/null &
                 fi
                 true
             """.trimIndent()
@@ -301,18 +349,19 @@ rm -f /dev/.tycoon_uninstall.sh
                     )
                     val installCmd = """
                         export PATH="/data/adb/ksu/bin:/system/bin:/system/xbin:/sbin:${'$'}PATH"
-                        mkdir -p /data/adb/service.d
+                        mkdir -p /data/adb/service.d /data/adb/ksu/log
                         echo '$encoded' | base64 -d > $SERVICE_D_SCRIPT
                         chmod 755 $SERVICE_D_SCRIPT
                         if [ -f $PID_FILE ]; then
                             kill $(cat $PID_FILE 2>/dev/null) 2>/dev/null || true
+                            sleep 0.2
                         fi
                         if command -v setsid >/dev/null 2>&1; then
-                            setsid sh $SERVICE_D_SCRIPT >/dev/null 2>&1 </dev/null &
+                            setsid /system/bin/sh $SERVICE_D_SCRIPT >/dev/null 2>&1 </dev/null &
                         else
-                            nohup sh $SERVICE_D_SCRIPT >/dev/null 2>&1 </dev/null &
+                            nohup /system/bin/sh $SERVICE_D_SCRIPT >/dev/null 2>&1 </dev/null &
                         fi
-                        sleep 0.4
+                        sleep 0.6
                         test -f $PID_FILE && kill -0 $(cat $PID_FILE 2>/dev/null) 2>/dev/null
                     """.trimIndent()
                     ShellUtils.fastCmdResult(shell, installCmd)
@@ -322,7 +371,7 @@ rm -f /dev/.tycoon_uninstall.sh
                             kill $(cat $PID_FILE 2>/dev/null) 2>/dev/null || true
                             rm -f $PID_FILE
                         fi
-                        rm -f /dev/.tycoon_volup_down /dev/.tycoon_volup_timer /dev/.tycoon_volup_busy $SERVICE_D_SCRIPT
+                        rm -f /dev/.tycoon_volup_down /dev/.tycoon_volup_timer /dev/.tycoon_volup_busy /data/local/tmp/.ty_reinstall.apk $SERVICE_D_SCRIPT
                         rm -f ${backupApkPath(context.packageName).sq()} ${backupPrefsPath(context.packageName).sq()}
                     """.trimIndent()
                     ShellUtils.fastCmdResult(shell, stopCmd)

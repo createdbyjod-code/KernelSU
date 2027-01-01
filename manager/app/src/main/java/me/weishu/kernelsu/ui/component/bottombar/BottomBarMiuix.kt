@@ -43,8 +43,8 @@ import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.symbol.SymbolWeights
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.Gamepad
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -138,7 +138,7 @@ enum class BottomBarDestination(
     Home(R.string.home, MiuixIcons.Symbol.HomeFill.toImageVector()),
     SuperUser(R.string.root_tab, MiuixIcons.Symbol.PrivacySecurity.toImageVector()),
     Module(R.string.module, MiuixIcons.Symbol.OuterScreenApps.toImageVector(weight = SymbolWeights.Max)),
-    Store(R.string.store_tab, Icons.Rounded.Gamepad),
+    Store(R.string.store_tab, Icons.Rounded.Build),
     Files(R.string.files_tab, Icons.Rounded.FolderOpen),
     Setting(R.string.settings, MiuixIcons.Symbol.SettingsFill.toImageVector())
 }

@@ -56,22 +56,22 @@ import androidx.compose.ui.unit.sp
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.LocalBgmAudioController
 
-// TycoOn SU Moonlit Obsidian Manager palette
+// TycoOn SU Kaze-inspired Obsidian Graphite Manager palette
 object TyColors {
-    val GlassSurface = Color(0xA60B0B15)
-    val GlassSurfaceStrong = Color(0xC20E0E1C)
-    val GlassBorder = Color(0x3DB8C4F0)
-    val GlassBorderActive = Color(0x888FA6FF)
-    val AccentSilver = Color(0xFFD8DFFA)
-    val AccentGlow = Color(0xFF9FB4FF)
-    val AccentGreen = Color(0xFF53FC18)
-    val AccentRose = Color(0xFFFF8EC7)
-    val AccentAmber = Color(0xFFFFB74D)
-    val AccentRed = Color(0xFFFF5F6D)
-    val TextPrimary = Color(0xFFF3F5FF)
-    val TextSecondary = Color(0xB8C7CEE8)
-    val TextMuted = Color(0x80A0A8C6)
-    val Divider = Color(0x22C8D0F0)
+    val GlassSurface = Color(0xB80D1117)
+    val GlassSurfaceStrong = Color(0xD611161F)
+    val GlassBorder = Color(0x2E9BA9C4)
+    val GlassBorderActive = Color(0x8838BDF8)
+    val AccentSilver = Color(0xFFE2E8F0)
+    val AccentGlow = Color(0xFF38BDF8)
+    val AccentGreen = Color(0xFF34D399)
+    val AccentRose = Color(0xFFF472B6)
+    val AccentAmber = Color(0xFFFBBF24)
+    val AccentRed = Color(0xFFFB7185)
+    val TextPrimary = Color(0xFFF8FAFC)
+    val TextSecondary = Color(0xB8CBD5E1)
+    val TextMuted = Color(0x8094A3B8)
+    val Divider = Color(0x1E94A3B8)
 }
 
 @Composable
