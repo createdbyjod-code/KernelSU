@@ -359,8 +359,12 @@ while [ -f "${'$'}CFG" ]; do
             *" ${'$'}BLACK_PKG/"*|*"/${'$'}BLACK_PKG/"*)
                 if [ "${'$'}BLACK_WAS" = "0" ]; then
                     BLACK_WAS=1
-                    am start --user 0 -f 0x10800000 -n "${'$'}MANAGER_PKG/me.weishu.kernelsu.ui.screen.tools.BlackScreenActivity" >/dev/null 2>&1 || true
-                    log "black screen engaged pkg=${'$'}BLACK_PKG"
+                    if pm path "${'$'}MANAGER_PKG" >/dev/null 2>&1; then
+                        am start --user 0 -f 0x10800000 -n "${'$'}MANAGER_PKG/me.weishu.kernelsu.ui.screen.tools.BlackScreenActivity" >/dev/null 2>&1 || true
+                        log "black screen engaged pkg=${'$'}BLACK_PKG"
+                    else
+                        log "black screen skipped: manager ${'$'}MANAGER_PKG is uninstalled"
+                    fi
                 fi
                 ;;
             *"${'$'}MANAGER_PKG/me.weishu.kernelsu.ui.screen.tools.BlackScreenActivity"*)

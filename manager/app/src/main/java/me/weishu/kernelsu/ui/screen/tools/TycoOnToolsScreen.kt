@@ -268,18 +268,31 @@ fun TycoOnToolsPager(
 
                 if (cfg.fpsProfile != FpsProfile.OFF) {
                     Spacer(Modifier.height(10.dp))
-                    Button(
-                        onClick = { showSoftRebootConfirm = true },
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = TyColors.AccentGreen,
-                            contentColor = Color(0xFF06130E),
-                        ),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Soft Reboot to Apply ${cfg.fpsProfile.label}", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Button(
+                            onClick = { reboot("") },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = TyColors.AccentGreen,
+                                contentColor = Color(0xFF06130E),
+                            ),
+                        ) {
+                            Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Full Reboot", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
+                        OutlinedButton(
+                            onClick = { showSoftRebootConfirm = true },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(0.9.dp, TyColors.AccentAmber.copy(alpha = 0.6f)),
+                        ) {
+                            Text("Soft Reboot", color = TyColors.AccentAmber, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     Surface(
@@ -295,7 +308,7 @@ fun TycoOnToolsPager(
                         ) {
                             Icon(Icons.Rounded.Info, contentDescription = null, tint = TyColors.AccentAmber, modifier = Modifier.size(16.dp))
                             Text(
-                                text = "Instructions:\n1. First clear data of Free Fire after flashing/enabling the module and soft rebooting.\n2. Turn the module OFF after getting 120/144 FPS in your game.",
+                                text = "Instructions:\n1. First clear data of Free Fire after flashing/enabling the module and rebooting.\n2. Turn the module OFF after getting 120/144 FPS in your game.\nNote: Full Reboot gives a clean boot-time zygote PID (no soft-reboot anomaly). Soft Reboot raises zygote PID at the kernel level.",
                                 color = Color(0xFFFFE5A3),
                                 fontSize = 11.5.sp,
                                 lineHeight = 16.sp,
